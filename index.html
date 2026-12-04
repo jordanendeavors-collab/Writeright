@@ -1,1298 +1,875 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#09090B">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>WriteRight - Talk Sloppy. Text Sharp.</title>
-  
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #09090B;
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
-      color: white;
-      overflow-x: hidden;
-    }
-    
-    .app {
-      max-width: 420px;
-      margin: 0 auto;
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(ellipse at top, #1a1a2e 0%, #09090B 50%);
-    }
-    
-    /* Header */
-    .header {
-      padding: 20px 20px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    /* Logo */
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-icon { width: 36px; height: 36px; }
-    .logo-text { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
-    .logo-write { color: #10b981; }
-    .logo-right { color: #fff; }
-    
-    /* Tagline */
-    .tagline-area { padding: 8px 20px 20px; }
-    .tagline { color: #6b7280; font-size: 13px; font-weight: 500; }
-    .tagline-highlight { color: #10b981; }
-    
-    .main { flex: 1; display: flex; flex-direction: column; padding: 0 20px 20px; }
-    
-    /* Mode Toggle - Now 3 options */
-    .mode-toggle {
-      display: flex;
-      background: rgba(255,255,255,0.05);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 24px;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .mode-btn {
-      flex: 1;
-      padding: 12px 8px;
-      border: none;
-      background: transparent;
-      color: #6b7280;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .mode-btn.active {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: white;
-      box-shadow: 0 4px 15px rgba(16,185,129,0.3);
-    }
-    .mode-btn.video-active {
-      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-      box-shadow: 0 4px 15px rgba(139,92,246,0.3);
-    }
-    
-    /* Record Area */
-    .record-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 0;
-    }
-    
-    /* Record Button Wrapper */
-    .record-btn-wrapper {
-      position: relative;
-      width: 160px;
-      height: 160px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    
-    .record-ring {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 2px solid rgba(16,185,129,0.3);
-      animation: ring-pulse 2s ease-out infinite;
-    }
-    .record-ring:nth-child(2) { animation-delay: 0.5s; }
-    .record-ring:nth-child(3) { animation-delay: 1s; }
-    
-    @keyframes ring-pulse {
-      0% { transform: scale(0.8); opacity: 1; }
-      100% { transform: scale(1.4); opacity: 0; }
-    }
-    
-    .record-btn {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #10b981, #059669);
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 40px rgba(16,185,129,0.4), inset 0 -4px 10px rgba(0,0,0,0.2);
-      transition: all 0.2s;
-      z-index: 2;
-    }
-    .record-btn:hover { transform: scale(1.05); }
-    .record-btn:active { transform: scale(0.95); }
-    
-    .record-btn.recording {
-      background: linear-gradient(145deg, #ef4444, #dc2626);
-      box-shadow: 0 0 60px rgba(239,68,68,0.5);
-      animation: recording-pulse 1s ease-in-out infinite;
-    }
-    .recording .record-ring { border-color: rgba(239,68,68,0.4); }
-    
-    @keyframes recording-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-    
-    .mic-icon svg, .video-icon svg { width: 48px; height: 48px; fill: white; }
-    
-    /* Sound waves */
-    .sound-waves {
-      position: absolute;
-      bottom: -30px;
-      display: flex;
-      gap: 4px;
-      align-items: flex-end;
-      height: 20px;
-    }
-    .wave-bar {
-      width: 4px;
-      background: linear-gradient(to top, #10b981, #34d399);
-      border-radius: 2px;
-      animation: wave 0.5s ease-in-out infinite;
-    }
-    .wave-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
-    .wave-bar:nth-child(2) { height: 16px; animation-delay: 0.1s; }
-    .wave-bar:nth-child(3) { height: 12px; animation-delay: 0.2s; }
-    .wave-bar:nth-child(4) { height: 20px; animation-delay: 0.3s; }
-    .wave-bar:nth-child(5) { height: 12px; animation-delay: 0.4s; }
-    .wave-bar:nth-child(6) { height: 16px; animation-delay: 0.5s; }
-    .wave-bar:nth-child(7) { height: 8px; animation-delay: 0.6s; }
-    
-    .recording .wave-bar { background: linear-gradient(to top, #ef4444, #f87171); }
-    @keyframes wave {
-      0%, 100% { transform: scaleY(1); }
-      50% { transform: scaleY(0.5); }
-    }
-    .idle .wave-bar { animation: none; opacity: 0.3; }
-    
-    .record-text { margin-top: 50px; text-align: center; }
-    .record-text p { color: #e5e7eb; font-weight: 600; font-size: 16px; }
-    .record-text small { color: #6b7280; font-size: 13px; display: block; margin-top: 4px; }
-    
-    /* Type Mode */
-    .type-area { width: 100%; flex: 1; display: flex; flex-direction: column; }
-    .type-area textarea {
-      flex: 1;
-      min-height: 160px;
-      width: 100%;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px;
-      padding: 16px;
-      color: white;
-      font-size: 16px;
-      line-height: 1.6;
-      resize: none;
-      outline: none;
-    }
-    .type-area textarea:focus { border-color: rgba(16,185,129,0.5); }
-    .type-area textarea::placeholder { color: #4b5563; }
-    
-    /* Video Mode */
-    .video-area { width: 100%; flex: 1; display: flex; flex-direction: column; }
-    .video-preview-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4/3;
-      background: #000;
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 16px;
-      border: 2px solid rgba(139,92,246,0.3);
-    }
-    .video-preview {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1); /* Mirror for selfie view */
-    }
-    .video-controls-overlay {
-      position: absolute;
-      bottom: 16px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-    }
-    .video-timer {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(0,0,0,0.7);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .timer-dot {
-      width: 8px;
-      height: 8px;
-      background: #ef4444;
-      border-radius: 50%;
-      animation: timer-pulse 1s infinite;
-    }
-    @keyframes timer-pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-    .timer-warning { color: #fbbf24; }
-    .timer-critical { color: #ef4444; }
-    
-    .video-record-btn {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #8b5cf6, #7c3aed);
-      border: 4px solid white;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 30px rgba(139,92,246,0.4);
-      transition: all 0.2s;
-    }
-    .video-record-btn:hover { transform: scale(1.05); }
-    .video-record-btn.recording {
-      background: #ef4444;
-      animation: recording-pulse 1s infinite;
-    }
-    .video-record-btn .inner {
-      width: 24px;
-      height: 24px;
-      background: white;
-      border-radius: 4px;
-      transition: all 0.2s;
-    }
-    .video-record-btn:not(.recording) .inner {
-      border-radius: 50%;
-    }
-    
-    .video-controls {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      margin-top: 16px;
-    }
-    
-    .video-hint {
-      text-align: center;
-      color: #6b7280;
-      font-size: 13px;
-      margin-top: 12px;
-    }
-    
-    /* Primary Button */
-    .primary-btn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 16px;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      border: none;
-      border-radius: 14px;
-      color: white;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(16,185,129,0.3);
-      transition: all 0.2s;
-    }
-    .primary-btn:hover { transform: translateY(-2px); }
-    .primary-btn:disabled { background: #27272a; color: #4b5563; cursor: not-allowed; box-shadow: none; }
-    .primary-btn.purple {
-      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-      box-shadow: 0 4px 15px rgba(139,92,246,0.3);
-    }
-    
-    /* Transcript Box */
-    .transcript-box {
-      width: 100%;
-      min-height: 80px;
-      max-height: 160px;
-      overflow-y: auto;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .transcript-box p { color: #e5e7eb; line-height: 1.6; font-size: 15px; }
-    .transcript-box .interim { color: #6b7280; font-style: italic; }
-    .transcript-box .placeholder { color: #4b5563; }
-    
-    /* Results */
-    .results { padding: 0 20px 20px; flex: 1; overflow-y: auto; }
-    
-    .score-display { text-align: center; padding: 20px 0; }
-    .score-circle {
-      width: 100px;
-      height: 100px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      font-weight: 800;
-    }
-    .score-circle.good { background: rgba(16,185,129,0.15); color: #34d399; border: 3px solid #10b981; }
-    .score-circle.ok { background: rgba(245,158,11,0.15); color: #fbbf24; border: 3px solid #f59e0b; }
-    .score-circle.bad { background: rgba(239,68,68,0.15); color: #f87171; border: 3px solid #ef4444; }
-    .score-label { color: #6b7280; font-size: 14px; }
-    
-    .result-section { margin-bottom: 16px; }
-    .result-label {
-      color: #6b7280;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 600;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .copy-btn {
-      background: none;
-      border: none;
-      color: #10b981;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .result-box {
-      background: rgba(255,255,255,0.03);
-      border-radius: 14px;
-      padding: 16px;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .result-box.corrected { border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.05); }
-    .result-box p { line-height: 1.6; font-size: 15px; }
-    .result-box.original p { color: #9ca3af; }
-    
-    .correction-item {
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.2);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-    }
-    .correction-item.word { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); }
-    .correction-change { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .correction-old { color: #f87171; text-decoration: line-through; font-size: 14px; }
-    .correction-arrow { color: #6b7280; font-size: 12px; }
-    .correction-new { color: #34d399; font-weight: 600; font-size: 14px; }
-    .correction-rule { color: #9ca3af; font-size: 12px; font-weight: 500; }
-    .correction-explain { color: #6b7280; font-size: 12px; margin-top: 4px; }
-    
-    .perfect-box { text-align: center; padding: 30px 20px; }
-    .perfect-icon {
-      width: 80px;
-      height: 80px;
-      background: rgba(16,185,129,0.15);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 16px;
-      border: 3px solid #10b981;
-    }
-    .perfect-icon svg { width: 40px; height: 40px; stroke: #34d399; fill: none; stroke-width: 3; }
-    .perfect-text { color: #34d399; font-weight: 700; font-size: 20px; }
-    .perfect-sub { color: #6b7280; font-size: 14px; margin-top: 6px; }
-    
-    .action-btns { display: flex; gap: 12px; margin-top: 24px; }
-    .action-btn {
-      flex: 1;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .action-btn.secondary { background: rgba(255,255,255,0.08); color: #e5e7eb; border: 1px solid rgba(255,255,255,0.1); }
-    .action-btn.primary { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
-    .share-btn { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
-    .email-btn { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
-    .sms-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-    
-    /* Video Result */
-    .video-result-container {
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: #000;
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 16px;
-    }
-    .video-result {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .video-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: rgba(255,255,255,0.05);
-      border-radius: 12px;
-      margin-bottom: 16px;
-    }
-    .video-info-item {
-      text-align: center;
-    }
-    .video-info-label { color: #6b7280; font-size: 11px; text-transform: uppercase; }
-    .video-info-value { color: #e5e7eb; font-size: 16px; font-weight: 600; margin-top: 2px; }
-    
-    /* Back button */
-    .back-btn {
-      width: 44px;
-      height: 44px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .back-btn svg { width: 20px; height: 20px; stroke: #9ca3af; fill: none; stroke-width: 2; }
-    
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      background: #ef4444;
-      border-radius: 50%;
-      animation: status-pulse 1s infinite;
-    }
-    @keyframes status-pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.7; transform: scale(1.2); }
-    }
-    .status-text { color: #f87171; font-size: 15px; font-weight: 600; }
-    
-    .features {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-      padding: 16px 20px;
-      margin-top: auto;
-    }
-    .feature { display: flex; align-items: center; gap: 6px; color: #6b7280; font-size: 11px; font-weight: 500; }
-    
-    /* Camera permission */
-    .camera-prompt {
-      text-align: center;
-      padding: 40px 20px;
-    }
-    .camera-icon {
-      width: 80px;
-      height: 80px;
-      background: rgba(139,92,246,0.15);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 20px;
-    }
-    .camera-icon svg { width: 40px; height: 40px; fill: #8b5cf6; }
-    .camera-prompt h3 { color: #e5e7eb; margin-bottom: 8px; }
-    .camera-prompt p { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>We Write Right · Fix your text before you send it</title>
+<meta name="description" content="Free grammar fixer for texts and emails. Type it how you talk, send it like you mean it. Private, works offline, nothing leaves your phone.">
+<meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Write Right">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+  (function () {
+    var pref = 'light';
+    try { var s = JSON.parse(localStorage.getItem('wwr.v2') || '{}'); if (s.theme) pref = s.theme; } catch (e) {}
+    var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root {
+    --bg: #F6F6F3; --card: #FFFFFF; --line: #E3E3DE; --text: #1B1C1A; --muted: #62645D;
+    --accent: #0A7D57; --accent-ink: #FFFFFF; --accent-soft: #E2F3EA; --accent-line: #9ED4BB;
+    --bad: #B83A26; --bad-soft: #FBEAE6; --warn-soft: #FFF4DC; --chip: #EFEFEA;
+    --shadow: 0 1px 2px rgba(20,20,10,.05), 0 6px 24px rgba(20,20,10,.06);
+    --radius: 18px; --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #0E0F11; --card: #17191C; --line: #2A2D31; --text: #ECEDEE; --muted: #A0A4AA;
+    --accent: #34D399; --accent-ink: #062A1C; --accent-soft: rgba(52,211,153,.14); --accent-line: rgba(52,211,153,.45);
+    --bad: #F38B7A; --bad-soft: rgba(243,139,122,.13); --warn-soft: rgba(251,191,36,.12); --chip: #22252A;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+  body { min-height: 100vh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); -webkit-text-size-adjust: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 600px; margin: 0 auto; padding: 0 16px 40px; }
+
+  /* Header */
+  .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .top-in { max-width: 600px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.3px; flex: 1; min-width: 0; }
+  .brand svg { width: 34px; height: 34px; flex: none; }
+  .brand b { color: var(--accent); }
+  .icon-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
+  .icon-btn svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .lede { margin: 4px 2px 14px; color: var(--muted); font-size: 15px; }
+  .lede strong { color: var(--text); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; margin-bottom: 14px; }
+  .banner { background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--text); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; }
+
+  /* Tone */
+  .tone { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--chip); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+  .tone button { border: 0; background: transparent; padding: 9px 4px; border-radius: 9px; font-size: 14px; font-weight: 650; color: var(--muted); line-height: 1.15; }
+  .tone button small { display: block; font-size: 11px; font-weight: 500; opacity: .85; margin-top: 2px; }
+  .tone button[aria-checked="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  textarea#inp { width: 100%; min-height: 132px; max-height: 45vh; resize: vertical; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); padding: 14px; font-size: 17px; line-height: 1.5; outline: none; }
+  textarea#inp:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea#inp::placeholder { color: var(--muted); opacity: .8; }
+  .inrow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .pill svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pill.on { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  /* Output */
+  .outhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .score { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; border: 3px solid var(--accent); color: var(--accent); flex: none; }
+  .score.mid { border-color: #D19A16; color: #B07E07; }
+  .score.low { border-color: var(--bad); color: var(--bad); }
+  .outtitle { font-weight: 750; font-size: 17px; }
+  .outsub { color: var(--muted); font-size: 13px; }
+  .outtext { font-size: 17px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; padding: 12px 14px; background: var(--bg); border-radius: 14px; border: 1px solid var(--line); min-height: 54px; }
+  .outtext .ph { color: var(--muted); }
+  .fix { background: var(--accent-soft); border-bottom: 2px solid var(--accent); border-radius: 4px; padding: 0 1px; cursor: pointer; }
+  .fix.empty::after { content: "\2022"; color: var(--accent); }
+  .undone { border-bottom: 2px dashed var(--muted); cursor: pointer; }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 8px 2px 0; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .btn { border: 1px solid var(--line); background: var(--card); border-radius: 13px; padding: 12px 8px; font-size: 15px; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.primary { grid-column: 1 / -1; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 17px; padding: 14px; }
+  .btn:active { transform: scale(.98); }
+
+  /* Why list */
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 2px 10px; font-weight: 700; }
+  .why { border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; }
+  .why.off { opacity: .55; }
+  .chg { font-size: 15.5px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .chg del { color: var(--bad); text-decoration: line-through; }
+  .chg ins { color: var(--accent); text-decoration: none; font-weight: 700; }
+  .why .t { font-weight: 650; font-size: 14px; margin-top: 4px; }
+  .why .w { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+  .why .b { display: flex; gap: 8px; margin-top: 8px; }
+  .mini { border: 1px solid var(--line); background: var(--card); border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--chip); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .perfect { text-align: center; color: var(--muted); padding: 8px 0 2px; font-size: 15px; }
+
+  /* Help */
+  details { border-top: 1px solid var(--line); padding: 10px 2px; }
+  details:first-of-type { border-top: 0; }
+  summary { font-weight: 700; font-size: 15.5px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 20px; }
+  details[open] summary::after { content: "\2212"; }
+  details ol, details p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin: 8px 0 2px; padding-left: 20px; }
+  details p { padding-left: 0; }
+  details li { margin-bottom: 4px; }
+  code { background: var(--chip); padding: 1px 5px; border-radius: 5px; font-size: 13px; word-break: break-all; }
+  .foot { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.6; padding: 8px 0 20px; }
+
+  /* Sheets */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 20; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--card); border-radius: 22px 22px 0 0; max-height: 86vh; overflow: auto; padding: 8px 18px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.2); max-width: 640px; margin: 0 auto; }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 6px auto 10px; }
+  .sheet h3 { margin: 4px 0 12px; font-size: 19px; display: flex; justify-content: space-between; align-items: center; }
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .row label { flex: 1; font-weight: 600; font-size: 15px; }
+  .row select, .row input { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 10px; font-size: 15px; min-width: 0; }
+  .row input { flex: 1; }
+  .sect { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .sect p { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chipx { background: var(--chip); border-radius: 999px; padding: 6px 6px 6px 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
+  .chipx button { border: 0; background: transparent; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); font-size: 16px; line-height: 1; }
+  .hist { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; width: 100%; text-align: left; background: var(--card); }
+  .hist div { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hist small { color: var(--muted); font-size: 12px; }
+  .danger { color: var(--bad); }
+
+  .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(140%); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-size: 15px; font-weight: 600; z-index: 30; transition: transform .25s ease; max-width: calc(100% - 32px); text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
 </head>
 <body>
-  <div id="root"></div>
+<header class="top">
+  <div class="top-in">
+    <div class="brand" aria-label="We Write Right">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0A7D57"/><path d="M14 17h36a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V23a6 6 0 0 1 6-6z" fill="#fff"/><path d="M22 31l7 7 14-14" fill="none" stroke="#0A7D57" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>We Write <b>Right</b></span>
+    </div>
+    <button class="icon-btn" id="btnHistory" aria-label="Recent messages"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="icon-btn" id="btnTheme" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" id="themeIcon"></svg></button>
+    <button class="icon-btn" id="btnSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
 
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<main class="wrap">
+  <p class="lede">Type it how you talk. <strong>Send it like you mean it.</strong></p>
+  <div class="banner" id="sharedBanner" hidden>Fixed what you shared. Tap <strong>Copy</strong>, then head back and paste.</div>
 
-  <script type="text/babel">
-    const { useState, useRef, useEffect } = React;
+  <section class="card" aria-label="Your message">
+    <div class="tone" role="radiogroup" aria-label="How polished">
+      <button role="radio" data-tone="0">Casual<small>keep my slang</small></button>
+      <button role="radio" data-tone="1">Clean<small>spell it out</small></button>
+      <button role="radio" data-tone="2">Pro<small>for work</small></button>
+    </div>
+    <textarea id="inp" placeholder="Type, paste, or tap Talk and say it..." autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Your message"></textarea>
+    <div class="inrow">
+      <button class="pill" id="btnMic" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Talk</span></button>
+      <button class="pill" id="btnPaste"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste</button>
+      <button class="pill" id="btnClear">Clear</button>
+      <span class="count" id="count"></span>
+    </div>
+  </section>
 
-    // Logo SVG
-    const LogoIcon = () => (
-      <svg viewBox="0 0 40 40" className="logo-icon">
-        <path d="M8 28L24 12L28 16L12 32L6 34L8 28Z" fill="#10b981"/>
-        <path d="M6 34L8 28L12 32L6 34Z" fill="#059669"/>
-        <path d="M24 12L28 8L32 12L28 16L24 12Z" fill="#f87171"/>
-        <path d="M20 22L26 28L34 18" stroke="#34d399" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-      </svg>
-    );
+  <section class="card" id="outCard" aria-live="polite">
+    <div class="outhead">
+      <div class="score" id="score">--</div>
+      <div><div class="outtitle" id="outTitle">Ready when you are</div><div class="outsub" id="outSub">Fixes show up as you type.</div></div>
+    </div>
+    <div class="outtext" id="out"><span class="ph">Your fixed message shows up here.</span></div>
+    <p class="hint" id="hint" hidden>Tap a green fix to undo it. Tap it again to put it back.</p>
+    <div class="actions">
+      <button class="btn primary" id="btnCopy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy fixed text</button>
+      <button class="btn" id="btnShare"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share</button>
+      <button class="btn" id="btnSms"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Text</button>
+      <button class="btn" id="btnEmail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</button>
+    </div>
+  </section>
 
-    const MicIcon = () => (
-      <svg viewBox="0 0 24 24">
-        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-      </svg>
-    );
+  <section class="card" id="whyCard" hidden>
+    <h2 id="whyHead">What changed</h2>
+    <div id="whyList"></div>
+  </section>
 
-    const VideoIcon = () => (
-      <svg viewBox="0 0 24 24">
-        <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
-      </svg>
-    );
+  <section class="card" aria-label="Use it everywhere">
+    <h2>Use it from any app</h2>
+    <details id="dInstall">
+      <summary>Put it on your home screen</summary>
+      <p id="installText">On Android, open this page in Chrome, tap the menu, then <strong>Install app</strong>. On iPhone, open it in Safari, tap Share, then <strong>Add to Home Screen</strong>.</p>
+      <p><button class="btn primary" id="btnInstall" hidden style="width:100%">Install We Write Right</button></p>
+    </details>
+    <details>
+      <summary>Android: fix text from any app</summary>
+      <ol>
+        <li>Install the app first (step above).</li>
+        <li>In Messages, Gmail, Facebook or anywhere, select your text.</li>
+        <li>Tap <strong>Share</strong>, then pick <strong>We Write Right</strong>.</li>
+        <li>It opens already fixed. Tap <strong>Copy</strong>, go back, paste.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>iPhone: fix text from any app</summary>
+      <ol>
+        <li>Open the <strong>Shortcuts</strong> app and tap <strong>+</strong>.</li>
+        <li>Add <strong>Receive Text from Share Sheet</strong>.</li>
+        <li>Add <strong>URL Encode</strong> (it encodes the Shortcut Input).</li>
+        <li>Add <strong>Open URLs</strong> with <code>https://wewriteright.com/?text=</code> followed by the encoded text.</li>
+        <li>Name it <strong>We Write Right</strong>. Now select text anywhere, tap Share, pick it.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Is it really private?</summary>
+      <p>Yes. The grammar check runs on your phone. Your words are never sent to a server, and the app works with no signal once it's loaded. Talk-to-type uses your phone's own voice typing, which may use the internet.</p>
+    </details>
+  </section>
 
-    const taglines = [
-      { main: "Talk Sloppy.", highlight: "Text Sharp." },
-      { main: "Speak Freely.", highlight: "Send Professionally." },
-      { main: "Your Voice.", highlight: "Polished Words." },
-      { main: "Say It Wrong.", highlight: "Send It Right." },
-    ];
+  <div class="foot">Free for everybody. Private. Works offline.<br>We Write Right <span id="ver"></span></div>
+</main>
 
-    // Grammar checker
-    function checkGrammar(text) {
-      const rules = [
-        { find: /\byour\s+(going|doing|coming|welcome|right|wrong|late|next|the|a|so|very)\b/gi, fix: "you're $1", rule: "You're vs Your", explain: "'You're' = 'you are'", cat: "word" },
-        { find: /\btheir\s+(is|are|was|were|going|the|a)\b/gi, fix: "there $1", rule: "There vs Their", explain: "'There' for existence", cat: "word" },
-        { find: /\bits\s+(a|the|going|not|been|so|very)\b/gi, fix: "it's $1", rule: "It's vs Its", explain: "'It's' = 'it is'", cat: "word" },
-        { find: /\bi seen\b/gi, fix: "I saw", rule: "I saw", explain: "'Seen' needs helper verb", cat: "grammar" },
-        { find: /\bshould of\b/gi, fix: "should have", rule: "Should HAVE", explain: "Sounds like 'of' but it's 'have'", cat: "grammar" },
-        { find: /\bcould of\b/gi, fix: "could have", rule: "Could HAVE", explain: "Sounds like 'of' but it's 'have'", cat: "grammar" },
-        { find: /\bwould of\b/gi, fix: "would have", rule: "Would HAVE", explain: "Sounds like 'of' but it's 'have'", cat: "grammar" },
-        { find: /\balot\b/gi, fix: "a lot", rule: "Two words", explain: "'A lot' is always two words", cat: "grammar" },
-        { find: /\bgonna\b/gi, fix: "going to", rule: "Informal", explain: "Use 'going to' professionally", cat: "word" },
-        { find: /\bwanna\b/gi, fix: "want to", rule: "Informal", explain: "Use 'want to' professionally", cat: "word" },
-        { find: /\bgotta\b/gi, fix: "got to", rule: "Informal", explain: "Use 'got to' professionally", cat: "word" },
-        { find: /\bthey was\b/gi, fix: "they were", rule: "They WERE", explain: "'They' is plural", cat: "grammar" },
-        { find: /\bwe was\b/gi, fix: "we were", rule: "We WERE", explain: "'We' is plural", cat: "grammar" },
-        { find: /\bdont\b/gi, fix: "don't", rule: "Apostrophe", explain: "'Don't' = 'do not'", cat: "punct" },
-        { find: /\bcant\b/gi, fix: "can't", rule: "Apostrophe", explain: "'Can't' = 'cannot'", cat: "punct" },
-        { find: /\bwont\b/gi, fix: "won't", rule: "Apostrophe", explain: "'Won't' = 'will not'", cat: "punct" },
-        { find: /\bi\b(?!')/g, fix: "I", rule: "Capitalize I", explain: "Always capitalize 'I'", cat: "punct" },
-        { find: /\bim\b/gi, fix: "I'm", rule: "I'm", explain: "'I'm' = 'I am'", cat: "punct" },
-        { find: /\bto\s+(much|many|late|early|soon|hard|fast|long|short)\b/gi, fix: "too $1", rule: "Too vs To", explain: "'Too' = excessive", cat: "word" },
-        { find: /\bbetter\s+then\b/gi, fix: "better than", rule: "Than vs Then", explain: "'Than' for comparisons", cat: "word" },
-      ];
+<div class="scrim" id="scrim" hidden></div>
 
-      let corrected = text.trim();
-      const corrections = [];
+<div class="sheet" id="sheetSettings" hidden role="dialog" aria-label="Settings">
+  <div class="grab"></div>
+  <h3>Settings <button class="mini" data-close>Done</button></h3>
+  <div class="row"><label for="selTheme">Look</label>
+    <select id="selTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Match my phone</option></select></div>
+  <div class="row"><label for="selTone">Start in</label>
+    <select id="selTone"><option value="0">Casual</option><option value="1">Clean</option><option value="2">Pro</option></select></div>
+  <div class="sect">
+    <h2>My words</h2>
+    <p>Words it should never change, like names, nicknames and slang you mean.</p>
+    <div class="chips" id="ignoreList"></div>
+    <div class="row"><input id="ignoreIn" placeholder="Add a word" autocapitalize="off"><button class="mini" id="ignoreAdd">Add</button></div>
+  </div>
+  <div class="sect">
+    <h2>My fixes</h2>
+    <p>Your own auto-fixes. Great for names and work words, like dmp to DMP.</p>
+    <div id="customList"></div>
+    <div class="row"><input id="cFrom" placeholder="When I type" autocapitalize="off"><input id="cTo" placeholder="Change it to" autocapitalize="off"><button class="mini" id="customAdd">Add</button></div>
+  </div>
+  <div class="sect">
+    <h2>Your data</h2>
+    <p>Everything stays on this phone. Nothing is uploaded.</p>
+    <div class="row"><button class="mini" id="clearHist">Clear recent messages</button><button class="mini danger" id="eraseAll">Erase everything</button></div>
+  </div>
+</div>
 
-      rules.forEach(r => {
-        const matches = corrected.match(r.find);
-        if (matches) {
-          matches.forEach(m => {
-            const fixed = m.replace(r.find, r.fix);
-            if (m.toLowerCase() !== fixed.toLowerCase()) {
-              corrections.push({ old: m, new: fixed, rule: r.rule, explain: r.explain, cat: r.cat });
-            }
-          });
-          corrected = corrected.replace(r.find, r.fix);
-        }
-      });
+<div class="sheet" id="sheetHistory" hidden role="dialog" aria-label="Recent messages">
+  <div class="grab"></div>
+  <h3>Recent <button class="mini" data-close>Done</button></h3>
+  <p class="hint" style="margin-top:-6px">The last 25 messages you copied or sent. Tap one to use it again.</p>
+  <div id="histList"></div>
+</div>
 
-      if (corrected && /^[a-z]/.test(corrected)) {
-        corrections.push({ old: corrected[0], new: corrected[0].toUpperCase(), rule: "Capitalize", explain: "Capitalize first word", cat: "punct" });
-        corrected = corrected[0].toUpperCase() + corrected.slice(1);
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* We Write Right grammar engine v2
+   On-device, rule based, no network. Runs in the browser and in Node (for tests).
+   tone: 0 = Casual (fix real mistakes, keep your slang)
+         1 = Clean  (also spell out text-speak, end with punctuation)
+         2 = Pro    (also drop gonna/wanna/yeah style words)            */
+(function (root) {
+  'use strict';
+
+  var AP = "['’]"; // straight or curly apostrophe
+
+  function matchCase(from, to) {
+    if (!to) return to;
+    var letters = from.replace(/[^A-Za-z]/g, '');
+    if (letters.length > 1 && letters === letters.toUpperCase()) return to.toUpperCase();
+    if (/^[A-Z]/.test(from)) return to.charAt(0).toUpperCase() + to.slice(1);
+    return to;
+  }
+
+  // ---------- word lists ----------
+  var CONTRACTIONS = {
+    dont: "don't", cant: "can't", wont: "won't", didnt: "didn't", doesnt: "doesn't",
+    isnt: "isn't", wasnt: "wasn't", werent: "weren't", wernt: "weren't", arent: "aren't",
+    havent: "haven't", hasnt: "hasn't", hadnt: "hadn't", shouldnt: "shouldn't",
+    couldnt: "couldn't", wouldnt: "wouldn't", mustnt: "mustn't", neednt: "needn't",
+    im: "I'm", ive: "I've", youre: "you're", youve: "you've", youll: "you'll", youd: "you'd",
+    theyre: "they're", theyve: "they've", theyll: "they'll", theyd: "they'd",
+    weve: "we've", hes: "he's", thats: "that's", whats: "what's", wheres: "where's",
+    whos: "who's", hows: "how's", theres: "there's", heres: "here's",
+    wouldve: "would've", couldve: "could've", shouldve: "should've", mightve: "might've",
+    yall: "y'all", dosent: "doesn't", dosnt: "doesn't", didint: "didn't", cuold: "could"
+  };
+
+  var SPELLING = {
+    acheive: 'achieve', accomodate: 'accommodate', accross: 'across', adress: 'address',
+    agressive: 'aggressive', aparent: 'apparent', apparantly: 'apparently', appearence: 'appearance',
+    arguement: 'argument', athiest: 'atheist', awfull: 'awful', basicly: 'basically',
+    becuase: 'because', becasue: 'because', beacuse: 'because', becuz: 'because', becouse: 'because',
+    begining: 'beginning', beleive: 'believe', belive: 'believe', buisness: 'business',
+    bussiness: 'business', calender: 'calendar', catagory: 'category', cemetary: 'cemetery',
+    cheif: 'chief', collegue: 'colleague', comming: 'coming', commited: 'committed',
+    concious: 'conscious', curiousity: 'curiosity', definately: 'definitely', definatly: 'definitely',
+    defintely: 'definitely', definitly: 'definitely', definetly: 'definitely', desparate: 'desperate',
+    diffrent: 'different', dissapoint: 'disappoint', dissapointed: 'disappointed', dissapear: 'disappear',
+    embarass: 'embarrass', embarassing: 'embarrassing', enviroment: 'environment', existance: 'existence',
+    experiance: 'experience', familar: 'familiar', finaly: 'finally', foriegn: 'foreign', fourty: 'forty',
+    freind: 'friend', freinds: 'friends', frend: 'friend', frends: 'friends', fullfill: 'fulfill',
+    gaurd: 'guard', goverment: 'government', grammer: 'grammar', gratefull: 'grateful',
+    guarentee: 'guarantee', gaurantee: 'guarantee', happend: 'happened', harrass: 'harass',
+    hieght: 'height', heighth: 'height', immediatly: 'immediately', independant: 'independent',
+    intresting: 'interesting', intrested: 'interested', interupt: 'interrupt', knowlege: 'knowledge',
+    liason: 'liaison', libary: 'library', lisence: 'license', liscense: 'license',
+    maintainance: 'maintenance', maintenence: 'maintenance', millenium: 'millennium',
+    minature: 'miniature', mischievious: 'mischievous', mispell: 'misspell', neccessary: 'necessary',
+    necesary: 'necessary', neccesary: 'necessary', nieghbor: 'neighbor', neigbor: 'neighbor',
+    noticable: 'noticeable', occassion: 'occasion', ocasion: 'occasion', occured: 'occurred',
+    occurence: 'occurrence', offical: 'official', oppurtunity: 'opportunity', oppertunity: 'opportunity',
+    paralel: 'parallel', peice: 'piece', persue: 'pursue', posession: 'possession', potatos: 'potatoes',
+    prefered: 'preferred', presance: 'presence', probly: 'probably', probaly: 'probably',
+    probally: 'probably', publically: 'publicly', realy: 'really', recieve: 'receive',
+    recieved: 'received', reciept: 'receipt', recomend: 'recommend', reccomend: 'recommend',
+    reccommend: 'recommend', refered: 'referred', relevent: 'relevant', religous: 'religious',
+    remeber: 'remember', resistence: 'resistance', responsability: 'responsibility',
+    restaraunt: 'restaurant', resturant: 'restaurant', rythm: 'rhythm', schedual: 'schedule',
+    shedule: 'schedule', secratary: 'secretary', seperate: 'separate', seperately: 'separately',
+    sargent: 'sergeant', similiar: 'similar', sincerly: 'sincerely', speach: 'speech',
+    succesful: 'successful', successfull: 'successful', sucessful: 'successful', suprise: 'surprise',
+    supprise: 'surprise', suprised: 'surprised', tatoo: 'tattoo', tendancy: 'tendency',
+    threshhold: 'threshold', tomatos: 'tomatoes', tommorow: 'tomorrow', tommorrow: 'tomorrow',
+    tomorow: 'tomorrow', tomorrw: 'tomorrow', tounge: 'tongue', truely: 'truly', truley: 'truly',
+    twelth: 'twelfth', untill: 'until', usualy: 'usually', vaccum: 'vacuum', vacume: 'vacuum',
+    vehical: 'vehicle', wierd: 'weird', whereever: 'wherever', wich: 'which', writting: 'writing',
+    yesturday: 'yesterday', yesterady: 'yesterday', thier: 'their', theif: 'thief',
+    accidently: 'accidentally', actualy: 'actually', aquire: 'acquire', arround: 'around',
+    beautifull: 'beautiful', beatiful: 'beautiful', beutiful: 'beautiful', carefull: 'careful',
+    cought: 'caught', decison: 'decision', excercise: 'exercise', exersize: 'exercise',
+    explaination: 'explanation', hapen: 'happen', helpfull: 'helpful', hopefuly: 'hopefully',
+    lenght: 'length', mabye: 'maybe', maybee: 'maybe', momment: 'moment', ninty: 'ninety',
+    oppinion: 'opinion', outragous: 'outrageous', percieve: 'perceive', possable: 'possible',
+    questionaire: 'questionnaire', sieze: 'seize', sinse: 'since', stoped: 'stopped',
+    strenght: 'strength', thougth: 'thought', togeather: 'together', togather: 'together',
+    totaly: 'totally', unfortunatly: 'unfortunately', unfortunetly: 'unfortunately',
+    whent: 'went', wating: 'waiting', alright: null, anywho: null, ofcourse: 'of course',
+    aswell: 'as well', infact: 'in fact', atleast: 'at least', incase: 'in case',
+    eachother: 'each other', alittle: 'a little', noone: 'no one', thankyou: 'thank you',
+    everytime: 'every time', alot: 'a lot', irregardless: 'regardless', tonite: null,
+    appt: null, convo: null, pleez: null, recieving: 'receiving', comittee: 'committee',
+    adn: 'and', teh: 'the', taht: 'that', hte: 'the', becaus: 'because', wnat: 'want',
+    jsut: 'just', konw: 'know', knwo: 'know', thnk: 'think', abotu: 'about', yuor: 'your'
+  };
+
+  var PHRASES = [
+    ['for all intensive purposes', 'for all intents and purposes'],
+    ['nip it in the butt', 'nip it in the bud'],
+    ['case and point', 'case in point'],
+    ['one in the same', 'one and the same'],
+    ['free reign', 'free rein'],
+    ['deep seeded', 'deep-seated'],
+    ['escape goat', 'scapegoat'],
+    ['wreck havoc', 'wreak havoc'],
+    ['peak my interest', 'pique my interest'],
+    ['peaked my interest', 'piqued my interest'],
+    ['sneak peak', 'sneak peek'],
+    ['all of the sudden', 'all of a sudden'],
+    ['make due', 'make do'],
+    ['baited breath', 'bated breath'],
+    ['first come first serve', 'first come, first served'],
+    ['tow the line', 'toe the line'],
+    ['hunger pains', 'hunger pangs'],
+    ['by in large', 'by and large'],
+    ['statue of limitations', 'statute of limitations'],
+    ['mute point', 'moot point']
+  ];
+
+  var POSSESSABLE = 'phone|car|truck|mom|dad|mother|father|house|home|place|number|name|names|friend|friends|wife|husband|kids|kid|son|daughter|job|work|boss|order|account|address|email|stuff|fault|dog|cat|family|parents|brother|sister|money|keys|room|bag|birthday|team|own|turn|food|life|school|teacher|baby';
+  var YOURE_NEXT = 'going|doing|coming|welcome|right|wrong|late|early|so|very|not|being|gonna|always|never|awesome|amazing|crazy|kidding|joking|sure|done|still|really|too|such|just|probably|getting|having|making|taking|looking|working|telling|saying|talking|trying|leaving|supposed|the|a|an|gonna|lucky|hilarious|funny|sweet|beautiful|right';
+  var THEYRE_NEXT = 'going|coming|doing|getting|gonna|trying|leaving|making|having|saying|talking|working|looking|being|really|always|never|still|probably|supposed|not';
+  var ITS_NEXT = 'a|an|the|not|been|going|gonna|so|very|too|ok|okay|fine|about|just|really|still|over|time|me|you|him|her|them|cold|hot|late|early|good|bad|great|fun|hard|easy|true|crazy|raining|getting|only|almost|like|all|my|your|our|their|his|important|possible|nice|cool|awesome|done|here|there|on|off|kinda';
+  var TOO_NEXT = 'much|many|late|early|soon|hard|fast|long|short|bad|big|small|far|high|low|hot|cold|expensive|busy|tired|young|old|easy|loud|slow|sweet|funny';
+  var COMPARATIVES = 'more|less|better|worse|rather|other|bigger|smaller|faster|slower|older|younger|higher|lower|greater|fewer|harder|easier|cheaper|longer|shorter|nicer|smarter|stronger|happier|larger|sooner|further|farther|taller|richer|worse';
+  var DAYS = { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', january: 'January', february: 'February', april: 'April', june: 'June', july: 'July', september: 'September', october: 'October', november: 'November', december: 'December', christmas: 'Christmas', thanksgiving: 'Thanksgiving', english: 'English', spanish: 'Spanish', american: 'American', mexican: 'Mexican', facebook: 'Facebook', google: 'Google', instagram: 'Instagram', iphone: 'iPhone', ipad: 'iPad', youtube: 'YouTube', wifi: 'Wi-Fi', tv: 'TV' };
+
+  // Text speak: [pattern word, replacement, minTone]
+  var SHORTHAND = {
+    pls: 'please', plz: 'please', plez: 'please', thx: 'thanks', thnx: 'thanks', tnx: 'thanks',
+    np: 'no problem', idk: "I don't know", imo: 'in my opinion', btw: 'by the way', rn: 'right now',
+    tmrw: 'tomorrow', tmr: 'tomorrow', tmw: 'tomorrow', '2morrow': 'tomorrow', '2day': 'today',
+    '2nite': 'tonight', tonite: 'tonight', nite: 'night', b4: 'before', cuz: 'because', bc: 'because',
+    bcuz: 'because', ppl: 'people', msg: 'message', bday: 'birthday', omw: 'on my way',
+    brb: 'be right back', wat: 'what', wut: 'what', luv: 'love', thru: 'through', tho: 'though',
+    prolly: 'probably', abt: 'about', enuf: 'enough', sry: 'sorry', srry: 'sorry', rly: 'really',
+    ty: 'thank you', ttyl: 'talk to you later', lmk: 'let me know', jk: 'just kidding',
+    nvm: 'never mind', ik: 'I know', ofc: 'of course', def: 'definitely', obv: 'obviously',
+    appt: 'appointment', convo: 'conversation', pic: 'picture', pics: 'pictures', min: null,
+    asap: 'ASAP', ok: null, smh: null, ur: null, u: null, r: null, k: null, kk: null
+  };
+  var PRO_WORDS = {
+    gonna: 'going to', wanna: 'want to', gotta: 'have to', kinda: 'kind of', sorta: 'sort of',
+    lemme: 'let me', gimme: 'give me', dunno: "don't know", yeah: 'yes', yea: 'yes', ya: 'you',
+    yep: 'yes', yup: 'yes', nope: 'no', cause: null, anyways: 'anyway', shoulda: 'should have',
+    coulda: 'could have', woulda: 'would have', hafta: 'have to', outta: 'out of', alotta: 'a lot of',
+    tryna: 'trying to', finna: 'about to', aint: null, kids: null, guys: null, stuff: null
+  };
+
+  // ---------- rules ----------
+  // Each rule: re (global), to (string or fn(match, groups...) -> string|null), cat, title, why, tone (min)
+  var R = [];
+  function rule(tone, cat, re, to, title, why) { R.push({ tone: tone, cat: cat, re: re, to: to, title: title, why: why }); }
+  function wordRe(word, flags) { return new RegExp('(?<![\\w\'’])' + word + '(?![\\w\'’])', flags || 'gi'); }
+
+  // Phrases first (highest priority)
+  PHRASES.forEach(function (p) {
+    rule(0, 'phrase', new RegExp('\\b' + p[0].replace(/ /g, '\\s+') + '\\b', 'gi'), p[1], 'Common phrase mix-up', 'The saying is "' + p[1] + '."');
+  });
+
+  // Verb agreement
+  rule(0, 'grammar', /(?<=\b(?:he|she|it|He|She|It)\s+)(?:don't|dont|don’t)\b/g, function (m) { return /’/.test(m) ? 'doesn’t' : "doesn't"; }, 'Doesn\'t vs. don\'t', 'With he, she or it, use "doesn\'t."');
+  rule(0, 'grammar', /(?<=\b(?:they|we|you|They|We|You)\s+)was\b/g, 'were', 'Were vs. was', 'With they, we or you, use "were."');
+  rule(0, 'grammar', /(?<=\b(?:they|we|They|We)\s+)is\b/g, 'are', 'Are vs. is', 'With they or we, use "are."');
+  rule(0, 'grammar', /(?<!\b(?:does|did|doesn't|didn't|will|would|can|could|should|might|may|must|let|make|made|help|helps|to|why|how|Does|Did|Will|Would|Can|Could|Should|Why|How)\s+(?:he|she|it)\s+)(?<=\b(?:he|she|it|He|She|It)\s+)have(?=\s+(?:to|a|an|the|no|any|some|been|it|that|this|my|your|his|her|their)\b)/g, 'has', 'Has vs. have', 'With he, she or it, use "has."');
+  rule(0, 'grammar', /(?<=(?<![\w'’])(?:I|i|we|they|you|he|she|We|They|You|He|She)\s+)seen\b/g, 'saw', 'Saw vs. seen', '"Seen" needs a helper like "have." Otherwise use "saw."');
+  rule(0, 'grammar', /(?<=(?<![\w'’])(?:I|i|we|they|you|he|she|We|They|You|He|She)\s+)done(?=\s+(?:it|that|this|the|my|your|his|her|our|their)\b)/g, 'did', 'Did vs. done', '"Done" needs a helper like "have." Otherwise use "did."');
+  rule(0, 'grammar', /(?<![\w'’])(I|i|we|you|they|We|You|They)(?=\s+been\b)/g, function (m) { return (m === 'i' ? 'I' : m) + "'ve"; }, "I've been", 'Use "have been": "I\'ve been."');
+  rule(0, 'grammar', /(?<=\b(?:am|is|are|was|were|be|been|I'm|you're|he's|she's|we're|they're|it's|im|youre|were)\s+)suppose(?=\s+to\b)/gi, 'supposed', 'Supposed to', 'It\'s "supposed to," with a d.');
+  rule(0, 'grammar', /(?<=(?<![\w'’])(?:I|i|we|you|they|he|she|it|We|You|They|He|She|It)\s+)use(?=\s+to\b)/g, 'used', 'Used to', 'For the past, it\'s "used to," with a d.');
+  rule(0, 'grammar', /(?<=(?<![\w'’])(?:I|i|we|you|they|he|she|already|just)\s+)payed\b/g, 'paid', 'Paid', 'The past of "pay" is "paid."');
+  rule(0, 'grammar', /(?<![\w'’])could\s+care\s+less\b/gi, "couldn't care less", "Couldn't care less", 'If you care zero, you "couldn\'t care less."');
+
+  // Contractions missing the apostrophe
+  rule(0, 'apostrophe', new RegExp('(?<![\\w\'’])(' + Object.keys(CONTRACTIONS).join('|') + ')(?![\\w\'’])', 'gi'),
+    function (m) { return CONTRACTIONS[m.toLowerCase()]; }, 'Missing apostrophe', 'Shortened words need an apostrophe where letters were dropped.');
+  rule(0, 'apostrophe', /(?<![\w'’])ill(?=\s+(?:be|go|do|get|see|call|text|send|let|have|take|make|try|need|bring|pick|meet|check|tell|talk|come|leave|wait|look|ask|stop|grab|drop|run|head|swing|figure|probably|just|never|always)\b)/gi,
+    "I'll", 'Missing apostrophe', '"I\'ll" means "I will." "Ill" means sick.');
+  rule(0, 'apostrophe', /(?<![\w'’])id(?=\s+(?:like|love|rather|be|have|say|need|want|go|do|never|probably|think)\b)/g,
+    "I'd", 'Missing apostrophe', '"I\'d" means "I would" or "I had."');
+
+  // Lowercase i
+  rule(0, 'capital', /(?<![\w.'’@#/-])i(?=['’](?:m|ll|ve|d)\b)/g, 'I', 'Capitalize "I"', '"I" is always a capital letter.');
+  rule(0, 'capital', /(?<![\w.'’@#/-])i(?![\w'’@.-]|\.\w)/g, 'I', 'Capitalize "I"', '"I" is always a capital letter.');
+
+  // your / you're
+  rule(0, 'word', new RegExp('(?<![\\w\'’])your(?=\\s+(?:' + YOURE_NEXT + ')\\b)', 'gi'), "you're", "You're vs. your", '"You\'re" means "you are." "Your" means it belongs to you.');
+  rule(0, 'word', new RegExp('(?<![\\w\'’])you' + AP + 're(?=\\s+(?:' + POSSESSABLE + ')\\b)', 'gi'), 'your', "Your vs. you're", '"Your" shows it belongs to you. "You\'re" means "you are."');
+
+  // their / there / they're
+  rule(0, 'word', /(?<![\w'’])their(?=\s+(?:is|are|was|were|isn't|aren't|wasn't|weren't|isnt|arent|wasnt|werent)\b)/gi, 'there', 'There vs. their', 'Use "there" for "there is" or "there are." "Their" means it belongs to them.');
+  rule(0, 'word', new RegExp('(?<![\\w\'’])(?<!\\b(?:over|out|in|up|down|from|go|get|got|been|right|back|sitting|standing|stay|stayed|live|lives|lived|went|is|are|was|were|be|stuck|and)\\s+)(?:there|their)(?=\\s+(?:' + THEYRE_NEXT + ')\\b)', 'gi'), "they're", "They're vs. there", '"They\'re" means "they are."');
+  rule(0, 'word', new RegExp('(?<![\\w\'’])(?:there|they' + AP + 're)(?=\\s+(?:' + POSSESSABLE + ')\\b)', 'gi'), 'their', "Their vs. there", '"Their" shows it belongs to them.');
+
+  // its / it's
+  rule(0, 'word', new RegExp('(?<![\\w\'’])its(?=\\s+(?:' + ITS_NEXT + ')\\b)', 'gi'), "it's", "It's vs. its", '"It\'s" means "it is" or "it has."');
+  rule(0, 'word', new RegExp('(?<![\\w\'’])it' + AP + 's(?=\\s+own\\b)', 'gi'), 'its', "Its vs. it's", '"Its own" has no apostrophe. "It\'s" only means "it is."');
+  rule(0, 'word', new RegExp('(?<![\\w\'’])it' + AP + 's\\s+self\\b', 'gi'), 'itself', 'One word', '"Itself" is one word.');
+
+  // to / too
+  rule(0, 'word', new RegExp('(?<![\\w\'’])to(?=\\s+(?:' + TOO_NEXT + ')(?:\\s*[.!?,]|\\s*$|\\s+(?:for|to|and|but|so|now|today|tonight)\\b))', 'gi'), 'too', 'Too vs. to', '"Too" means "also" or "more than enough."');
+  rule(0, 'word', /(?<=\b(?:me|you|us|him|her|them|it|this|that)\s+)to(?=\s*(?:[.!?,]|$))/gi, 'too', 'Too vs. to', '"Too" at the end means "also."');
+  rule(0, 'word', /(?<=\b(?:love|miss)\s+you\s+)to(?=\s+[a-z])/gi, 'too', 'Too vs. to', '"Too" means "also."');
+
+  // then / than
+  rule(0, 'word', new RegExp('(?<=\\b(?:' + COMPARATIVES + ')\\s+)then\\b', 'gi'), 'than', 'Than vs. then', 'Use "than" to compare. "Then" is about time.');
+
+  // of -> have
+  rule(0, 'grammar', /(?<=\b(?:should|could|would|must|might|may|shouldn't|couldn't|wouldn't)\s+)of\b/gi, 'have', 'Should HAVE, not of', 'It sounds like "of," but it\'s "have."');
+
+  // a / an
+  rule(0, 'grammar', /(?<![\w'’])(a|an|A|An)(?=\s+([A-Za-z][\w'’-]*))/g, function (m, art, next) {
+    var w = next.toLowerCase();
+    if (next.length > 1 && next === next.toUpperCase()) return null; // acronyms: leave
+    var vowelSound = /^[aeiou]/.test(w) && !/^(uni|use|usu|uti|ure|uro|eu|ewe|one|once|ubi|uk|u\b|uber|ur\b|unanim)/.test(w);
+    if (/^(hour|honest|honor|honour|heir|herb)/.test(w)) vowelSound = true;
+    var want = vowelSound ? 'an' : 'a';
+    if (art.toLowerCase() === want) return null;
+    return /^A/.test(art) ? want.charAt(0).toUpperCase() + want.slice(1) : want;
+  }, 'A vs. an', 'Use "an" before a vowel sound and "a" before a consonant sound.');
+
+  // Repeated word ("the the")
+  rule(0, 'grammar', /(?<![\w'’])([A-Za-z]+)(\s+)\1(?![\w'’])/gi, function (m, w) {
+    if (/^(that|had|is|do|bye|ha|no|very|so|really|go|yes|now|hey|well)$/i.test(w)) return null;
+    return w;
+  }, 'Repeated word', 'The same word shows up twice in a row.');
+
+  // Days, months, names that need capitals
+  rule(0, 'capital', new RegExp('(?<![\\w\'’@#/.])(' + Object.keys(DAYS).join('|') + ')(?![\\w\'’@.])', 'g'),
+    function (m) { return DAYS[m] && DAYS[m] !== m ? DAYS[m] : null; }, 'Capital letter', 'Days, months, holidays and names start with a capital letter.');
+
+  // Common misspellings
+  rule(0, 'spelling', new RegExp('(?<![\\w\'’])(' + Object.keys(SPELLING).filter(function (k) { return SPELLING[k]; }).join('|') + ')(?![\\w\'’])', 'gi'),
+    function (m) { return SPELLING[m.toLowerCase()]; }, 'Spelling', 'Common misspelling.');
+
+  // Spacing and punctuation
+  rule(0, 'spacing', /(?<=\S) {2,}(?=\S)/g, ' ', 'Extra space', 'One space between words is enough.');
+  rule(0, 'spacing', /(?<=[A-Za-z]) +(?=[,.!?;:](?:\s|$))/g, '', 'Space before punctuation', 'No space before a comma or period.');
+  rule(0, 'spacing', /(?<=[A-Za-z]),(?=[A-Za-z])/g, ', ', 'Space after comma', 'Put a space after a comma.');
+  rule(0, 'spacing', /(?<=[a-z]{2})([.!?])([A-Za-z][\w'\u2019]*)/g, function () {
+    var a = arguments, p = a[1], w = a[2], idx = a[a.length - 2], str = a[a.length - 1];
+    var s0 = str.lastIndexOf(' ', idx) + 1, e0 = str.indexOf(' ', idx); if (e0 < 0) e0 = str.length;
+    var tok = str.slice(s0, e0);
+    if (/:\/\/|www\.|@|\.(com|net|org|io|app|gov|edu|us|co|ai|dev|me|info|biz|tv|html?)\b/i.test(tok)) return null;
+    if (w.length < 2) return null;
+    return p + ' ' + w.charAt(0).toUpperCase() + w.slice(1);
+  }, 'Space after period', 'Put a space after the end of a sentence.');
+
+  // Clean tone: text speak
+  rule(1, 'textspeak', new RegExp('(?<![\\w\'’/@#.])(' + Object.keys(SHORTHAND).filter(function (k) { return SHORTHAND[k]; }).join('|') + ')(?![\\w\'’/@.])', 'gi'),
+    function (m) { var t = SHORTHAND[m.toLowerCase()]; if (!t) return null; if (m.toLowerCase() === 'def' ) return null; return t; }, 'Spell it out', 'Text-speak is fine with friends. Spelled out reads clearer.');
+  rule(1, 'textspeak', /(?<![\w'’@#.\-])u(?![\w'’@.\-])/g, 'you', 'Spell it out', '"U" reads clearer as "you."');
+  rule(1, 'textspeak', /(?<![\w'’@#.\-])U(?![\w'’@.\-])(?=\s+[a-z])/g, 'You', 'Spell it out', '"U" reads clearer as "you."');
+  rule(1, 'textspeak', /(?<=(?<![\w'’])(?:u|you|we|they|those|these|how|what|where|who|when|why|y)\s+)r(?=\s)|(?<=(?:^|[\s]))r(?=\s+(?:u|you|we|they|those|these)\b)/gi, 'are', 'Spell it out', '"R" reads clearer as "are."');
+  rule(1, 'textspeak', /(?<=(?:^|[.!?]\s+))y(?=\s+(?:u|you|not|did|didn't|is|are|would|do|does|don't|cant|can't)\b)/gi, 'why', 'Spell it out', '"Y" reads clearer as "why."');
+  rule(1, 'textspeak', /(?<=(?:^|[.!?]\s+))(?:k|kk)(?=\s*(?:[.!]|$))/gi, 'OK', 'Spell it out', '"K" can read short or annoyed. "OK" is friendlier.');
+
+  // Pro tone
+  rule(2, 'tone', new RegExp('(?<![\\w\'’])(' + Object.keys(PRO_WORDS).filter(function (k) { return PRO_WORDS[k]; }).join('|') + ')(?![\\w\'’])', 'gi'),
+    function (m) { return PRO_WORDS[m.toLowerCase()]; }, 'More professional', 'Fine for friends. Spelled out reads more professional.');
+  rule(2, 'tone', /([!?])\1+/g, function (m, c) { return c; }, 'Too many marks', 'One ! or ? reads more professional.');
+
+  // "ur" -> "your" or "you're" (looks at the next word)
+  rule(1, 'textspeak', /(?<![\w'\u2019@#.\-])ur(?![\w'\u2019@.\-])/g, function () {
+    var a = arguments, idx = a[a.length - 2], str = a[a.length - 1];
+    var next = (str.slice(idx + 2).match(/^\s+(\w+)/) || [])[1];
+    var youre = next && new RegExp('^(?:' + YOURE_NEXT + ')$', 'i').test(next);
+    return youre ? "you're" : 'your';
+  }, 'Spell it out', '"Ur" reads clearer spelled out.');
+
+  var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
+  var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
+
+  function check(text, opts) {
+    opts = opts || {};
+    var tone = opts.tone == null ? 0 : opts.tone;
+    var ignore = opts.ignore || {};
+    var custom = opts.custom || [];
+    var cands = [];
+    var pr = 0;
+
+    // Personal fixes first (highest priority)
+    custom.forEach(function (c) {
+      if (!c || !c.from || !c.to) return;
+      var esc = c.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var re = new RegExp('(?<![\\w\'’])' + esc + '(?![\\w\'’])', 'gi');
+      var m;
+      while ((m = re.exec(text))) {
+        if (m[0] !== c.to) cands.push({ start: m.index, end: m.index + m[0].length, from: m[0], to: c.to, cat: 'mine', title: 'Your fix', why: 'From your own fixes list.', pr: pr });
+        if (m[0].length === 0) re.lastIndex++;
       }
+    });
+    pr++;
 
-      const words = text.split(/\s+/).filter(w => w).length;
-      const score = Math.max(0, Math.round(100 - (corrections.length / Math.max(words, 1)) * 150));
+    R.forEach(function (r, idx) {
+      if (r.tone > tone) return;
+      r.re.lastIndex = 0;
+      var m;
+      while ((m = r.re.exec(text))) {
+        if (m[0].length === 0) { r.re.lastIndex++; continue; }
+        var to = typeof r.to === 'function' ? r.to.apply(null, m.concat([m.index, text])) : r.to;
+        if (to == null || to === m[0]) continue;
+        if (CASE_CATS[r.cat] && !(typeof r.to === 'function' && r.cat === 'grammar')) to = matchCase(m[0], to);
+        if (to === m[0]) continue;
+        cands.push({ start: m.index, end: m.index + m[0].length, from: m[0], to: to, cat: r.cat, title: r.title, why: r.why, pr: pr + idx });
+      }
+    });
 
-      return { corrected, corrections, score: corrections.length === 0 ? 100 : score };
+    // personal "always allow" list
+    cands = cands.filter(function (c) { return !ignore[c.from.toLowerCase()]; });
+
+    cands.sort(function (a, b) { return a.start - b.start || a.pr - b.pr || (b.end - b.start) - (a.end - a.start); });
+    var edits = [];
+    var lastEnd = -1;
+    cands.forEach(function (c) {
+      if (c.start < lastEnd) return;
+      if (c.start === lastEnd && c.start === c.end && edits.length && edits[edits.length - 1].end === c.start && edits[edits.length - 1].start === c.start) return;
+      edits.push(c);
+      lastEnd = c.end;
+    });
+
+    // Sentence-start capitals
+    var starts = [];
+    var re = /(^|[.!?]+["')\]]*\s+|\n+\s*)([a-z][\w'’]*)/g, m;
+    while ((m = re.exec(text))) {
+      var pos = m.index + m[1].length;
+      var before = text.slice(0, m.index + (m[1].replace(/\s+$/, '').length));
+      if (m[1] && /\.\.\.?$|…$/.test(m[1].trim())) continue; // ellipsis = keep going
+      if (m[1] && /\.\s*$/.test(m[1]) && ABBREV.test(before)) continue;
+      starts.push({ pos: pos, word: m[2] });
     }
+    starts.forEach(function (s) {
+      var w = s.word;
+      if (/[A-Z]/.test(w.slice(1)) || /^(http|www)/i.test(w) || ignore[w.toLowerCase()]) return;
+      var hit = null;
+      for (var i = 0; i < edits.length; i++) {
+        if (edits[i].start <= s.pos && edits[i].end > s.pos) { hit = edits[i]; break; }
+      }
+      if (hit) {
+        if (hit.start === s.pos && /^[a-z]/.test(hit.to)) { hit.to = hit.to.charAt(0).toUpperCase() + hit.to.slice(1); }
+        return;
+      }
+      var capEdit = { start: s.pos, end: s.pos + w.length, from: w, to: /^ok$/i.test(w) ? 'OK' : w.charAt(0).toUpperCase() + w.slice(1), cat: 'capital', title: 'Capital letter', why: 'Start each sentence with a capital letter.', pr: 0 };
+      // insert sorted, make sure no overlap
+      var ok = edits.every(function (e) { return e.end <= capEdit.start || e.start >= capEdit.end; });
+      if (ok) edits.push(capEdit);
+    });
 
-    // Share functions
-    function shareToMessages(text) {
-      if (navigator.share) {
-        navigator.share({ text }).catch(() => {
-          window.location.href = `sms:?body=${encodeURIComponent(text)}`;
-        });
-      } else {
-        window.location.href = `sms:?body=${encodeURIComponent(text)}`;
+    // End punctuation (Clean and Pro)
+    if (tone >= 1) {
+      var t = text.replace(/\s+$/, '');
+      var words = t.split(/\s+/).filter(Boolean).length;
+      if (words >= 3 && /[A-Za-z0-9)]$/.test(t)) {
+        var endPos = t.length;
+        var covered = edits.some(function (e) { return e.end === endPos && /[.!?]$/.test(e.to); });
+        var lastWord = (t.match(/[^\s]+$/) || [''])[0];
+        if (!covered && !/^(https?:|www\.)/i.test(lastWord) && !/@/.test(lastWord)) {
+          edits.push({ start: endPos, end: endPos, from: '', to: /^(who|what|when|where|why|how|are|is|do|does|did|can|could|would|will|should)\b/i.test(t.split(/[.!?]\s+/).pop()) ? '?' : '.', cat: 'punct', title: 'End punctuation', why: 'End the message with a period or question mark.', pr: 999 });
+        }
       }
     }
 
-    // Video share with better fallbacks
-    async function shareVideo(blob, method) {
-      const file = new File([blob], `WriteRight-Video-${Date.now()}.webm`, { type: 'video/webm' });
-      
-      // Always try native share first for any method
-      const tryNativeShare = async () => {
-        if (navigator.share) {
-          try {
-            // Try with file first
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'Video from WriteRight' });
-              return true;
-            }
-            // Try without file (just triggers share sheet on some devices)
-            await navigator.share({ title: 'Video from WriteRight', text: 'Check out this video message!' });
-            // If we get here, share sheet opened but no file - download too
-            downloadVideo(blob);
-            return true;
-          } catch (err) {
-            if (err.name !== 'AbortError') {
-              console.log('Share failed:', err);
-            }
-            return false;
-          }
-        }
-        return false;
-      };
+    edits.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
+    edits.forEach(function (e) { e.id = e.start + ':' + e.end + ':' + e.to; delete e.pr; });
 
-      if (method === 'share') {
-        const shared = await tryNativeShare();
-        if (!shared) {
-          downloadVideo(blob);
-          showShareTip('Video downloaded! Open your preferred app and attach the video from your Downloads folder.');
-        }
-      } else if (method === 'email') {
-        downloadVideo(blob);
-        showShareTip('Video downloading... Opening email app. Attach the video from your Downloads folder.');
-        setTimeout(() => {
-          window.location.href = 'mailto:?subject=Video%20Message%20from%20WriteRight&body=Hi%2C%0A%0APlease%20see%20the%20attached%20video%20message.%0A%0ASent%20via%20WriteRight';
-        }, 800);
-      } else if (method === 'sms') {
-        const shared = await tryNativeShare();
-        if (!shared) {
-          downloadVideo(blob);
-          showShareTip('Video downloaded! Open Messages and attach the video from your Downloads folder.');
-        }
-      } else {
-        downloadVideo(blob);
-      }
+    var wordCount = Math.max(1, text.split(/\s+/).filter(Boolean).length);
+    var weight = edits.reduce(function (s, e) { return s + (e.cat === 'tone' || e.cat === 'textspeak' ? 0.4 : e.cat === 'spacing' || e.cat === 'punct' ? 0.5 : 1); }, 0);
+    var score = edits.length ? Math.max(0, Math.min(99, Math.round(100 - (weight / wordCount) * 120))) : 100;
+    return { edits: edits, score: score };
+  }
+
+  function apply(text, edits, skip) {
+    skip = skip || {};
+    var out = '', at = 0;
+    edits.forEach(function (e) {
+      if (skip[e.id]) return;
+      out += text.slice(at, e.start) + e.to;
+      at = e.end;
+    });
+    return out + text.slice(at);
+  }
+
+  var api = { check: check, apply: apply, version: '2.0.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
+})(this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'wwr.v2';
+  var S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {} };
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
+  if (typeof S.tone !== 'number') S.tone = 0;
+  S.skip = {};
+  var curTone = S.tone;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ theme: S.theme, tone: S.tone, ignore: S.ignore, custom: S.custom, history: S.history })); } catch (e) {} }
+
+  var inp = $('inp'), out = $('out');
+  var last = { text: '', edits: [], score: 100, fixed: '' };
+
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sig(e) { return e.from.toLowerCase() + '→' + e.to; }
+  function skipIds(edits) { var o = {}; edits.forEach(function (e) { if (S.skip[sig(e)]) o[e.id] = 1; }); return o; }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  function show(v) { return v === '' ? '(space)' : v === ' ' ? '(one space)' : v; }
+
+  // ---------- theme ----------
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  function applyTheme() {
+    var dark = S.theme === 'dark' || (S.theme === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    $('themeIcon').innerHTML = dark ? SUN : MOON;
+    $('selTheme').value = S.theme;
+  }
+  $('btnTheme').onclick = function () { S.theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; save(); applyTheme(); };
+  $('selTheme').onchange = function () { S.theme = this.value; save(); applyTheme(); };
+  if (window.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) {} }
+
+  // ---------- tone ----------
+  function paintTone() { [].forEach.call(document.querySelectorAll('.tone button'), function (b) { b.setAttribute('aria-checked', String(+b.dataset.tone === curTone)); }); }
+  [].forEach.call(document.querySelectorAll('.tone button'), function (b) { b.onclick = function () { curTone = +b.dataset.tone; paintTone(); run(); }; });
+  $('selTone').onchange = function () { S.tone = +this.value; curTone = S.tone; save(); paintTone(); run(); };
+
+  // ---------- check + render ----------
+  function run() {
+    var text = inp.value;
+    $('count').textContent = text ? text.length + ' chars' : '';
+    if (!text.trim()) {
+      last = { text: '', edits: [], score: 100, fixed: '' };
+      out.innerHTML = '<span class="ph">Your fixed message shows up here.</span>';
+      $('score').textContent = '--'; $('score').className = 'score';
+      $('outTitle').textContent = 'Ready when you are'; $('outSub').textContent = 'Fixes show up as you type.';
+      $('whyCard').hidden = true; $('hint').hidden = true;
+      return;
     }
+    var r = WWR.check(text, { tone: curTone, ignore: S.ignore, custom: S.custom });
+    var skip = skipIds(r.edits);
+    last = { text: text, edits: r.edits, score: r.score, fixed: WWR.apply(text, r.edits, skip) };
+    render(skip);
+  }
 
-    function downloadVideo(blob) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `WriteRight-Video-${Date.now()}.webm`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+  function render(skip) {
+    var t = last.text, html = '', at = 0, live = 0;
+    last.edits.forEach(function (e, i) {
+      html += esc(t.slice(at, e.start));
+      if (skip[e.id]) html += e.from ? '<span class="undone" data-i="' + i + '" title="Tap to fix">' + esc(e.from) + '</span>' : '';
+      else { live++; html += '<span class="fix' + (e.to ? '' : ' empty') + '" data-i="' + i + '" title="' + esc(e.title) + '">' + esc(e.to) + '</span>'; }
+      at = e.end;
+    });
+    html += esc(t.slice(at));
+    out.innerHTML = html;
+    var n = last.edits.length;
+    var sc = $('score');
+    sc.textContent = last.score; sc.className = 'score' + (last.score < 60 ? ' low' : last.score < 85 ? ' mid' : '');
+    $('outTitle').textContent = n === 0 ? 'Looks good. Send it.' : live + ' fix' + (live === 1 ? '' : 'es') + ' made';
+    $('outSub').textContent = n === 0 ? 'Nothing to change.' : (n - live ? (n - live) + ' undone by you. ' : '') + 'Score is how clean it was before.';
+    $('hint').hidden = n === 0;
+    renderWhy(skip);
+  }
+
+  function renderWhy(skip) {
+    var list = $('whyList');
+    if (!last.edits.length) { $('whyCard').hidden = true; list.innerHTML = ''; return; }
+    $('whyCard').hidden = false;
+    $('whyHead').textContent = 'What changed and why';
+    list.innerHTML = last.edits.map(function (e, i) {
+      var off = !!skip[e.id];
+      var word = /^[\w'’.-]+$/.test(e.from) && e.cat !== 'spacing';
+      var change = e.from === '' ? '<span>add</span> <ins>' + esc(e.to) + '</ins>'
+        : '<del>' + esc(show(e.from)) + '</del><span>→</span><ins>' + esc(show(e.to)) + '</ins>';
+      return '<div class="why' + (off ? ' off' : '') + '"><div class="chg">' + change + ' <span class="tag">' + esc(e.cat === 'textspeak' ? 'text-speak' : e.cat === 'mine' ? 'my fix' : e.cat) + '</span></div>' +
+        '<div class="t">' + esc(e.title) + '</div><div class="w">' + esc(e.why) + '</div>' +
+        '<div class="b"><button class="mini" data-act="toggle" data-i="' + i + '">' + (off ? 'Put fix back' : 'Undo') + '</button>' +
+        (word ? '<button class="mini" data-act="allow" data-i="' + i + '">Never flag "' + esc(e.from) + '"</button>' : '') + '</div></div>';
+    }).join('');
+  }
+
+  function toggle(i) { var e = last.edits[i]; if (!e) return; var k = sig(e); if (S.skip[k]) delete S.skip[k]; else S.skip[k] = 1; save(); run(); }
+  out.addEventListener('click', function (ev) { var s = ev.target.closest('[data-i]'); if (s) toggle(+s.dataset.i); });
+  $('whyList').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]'); if (!b) return;
+    var i = +b.dataset.i;
+    if (b.dataset.act === 'toggle') toggle(i);
+    else { var w = last.edits[i].from.toLowerCase(); S.ignore[w] = 1; save(); paintIgnore(); run(); toast('Got it. "' + w + '" stays as you type it.'); }
+  });
+
+  var timer;
+  inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 160); });
+
+  // ---------- actions ----------
+  function fixedText() { return last.fixed || inp.value; }
+  function remember(text) {
+    if (!text.trim()) return;
+    S.history = S.history.filter(function (h) { return h.t !== text; });
+    S.history.unshift({ t: text, at: Date.now() });
+    S.history = S.history.slice(0, 25);
+    save();
+  }
+  function copy(text, cb) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); cb(ok);
     }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { cb(true); }, fallback); else fallback();
+  }
+  $('btnCopy').onclick = function () {
+    var t = fixedText(); if (!t.trim()) { toast('Type something first.'); inp.focus(); return; }
+    copy(t, function (ok) { if (ok) { remember(t); toast('Copied. Go paste it.'); } else toast('Copy did not work. Press and hold the text to copy it.'); });
+  };
+  $('btnShare').onclick = function () {
+    var t = fixedText(); if (!t.trim()) { toast('Type something first.'); return; }
+    remember(t);
+    if (navigator.share) navigator.share({ text: t }).catch(function () {});
+    else copy(t, function () { toast('Copied. Sharing is not on this browser, so paste it where you need it.'); });
+  };
+  $('btnSms').onclick = function () {
+    var t = fixedText(); if (!t.trim()) { toast('Type something first.'); return; }
+    remember(t);
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    location.href = 'sms:' + (ios ? '&' : '?') + 'body=' + encodeURIComponent(t);
+  };
+  $('btnEmail').onclick = function () {
+    var t = fixedText(); if (!t.trim()) { toast('Type something first.'); return; }
+    remember(t);
+    location.href = 'mailto:?body=' + encodeURIComponent(t);
+  };
+  $('btnClear').onclick = function () { inp.value = ''; S.skip = {}; run(); inp.focus(); };
+  $('btnPaste').onclick = function () {
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { if (t) { inp.value = t; run(); } else toast('Nothing to paste.'); }, function () { toast('Press and hold in the box, then tap Paste.'); inp.focus(); });
+    else { toast('Press and hold in the box, then tap Paste.'); inp.focus(); }
+  };
 
-    // Show tip toast
-    function showShareTip(message) {
-      // Remove existing tip
-      const existing = document.getElementById('share-tip');
-      if (existing) existing.remove();
-      
-      const tip = document.createElement('div');
-      tip.id = 'share-tip';
-      tip.style.cssText = `
-        position: fixed;
-        bottom: 100px;
-        left: 20px;
-        right: 20px;
-        background: rgba(16, 185, 129, 0.95);
-        color: white;
-        padding: 16px;
-        border-radius: 12px;
-        font-size: 14px;
-        text-align: center;
-        z-index: 9999;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        animation: slideUp 0.3s ease;
-      `;
-      tip.textContent = message;
-      document.body.appendChild(tip);
-      
-      // Add animation
-      const style = document.createElement('style');
-      style.textContent = `@keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`;
-      document.head.appendChild(style);
-      
-      setTimeout(() => {
-        tip.style.animation = 'slideUp 0.3s ease reverse';
-        setTimeout(() => tip.remove(), 300);
-      }, 5000);
-    }
-
-    function formatTime(seconds) {
-      const mins = Math.floor(seconds / 60);
-      const secs = seconds % 60;
-      return `${mins}:${secs.toString().padStart(2, '0')}`;
-    }
-
-    function App() {
-      const [screen, setScreen] = useState('home');
-      const [mode, setMode] = useState('voice');
-      const [recording, setRecording] = useState(false);
-      const [transcript, setTranscript] = useState('');
-      const [interim, setInterim] = useState('');
-      const [typed, setTyped] = useState('');
-      const [result, setResult] = useState(null);
-      const [copied, setCopied] = useState(false);
-      const [taglineIndex, setTaglineIndex] = useState(0);
-      
-      // Video state
-      const [cameraReady, setCameraReady] = useState(false);
-      const [videoRecording, setVideoRecording] = useState(false);
-      const [videoBlob, setVideoBlob] = useState(null);
-      const [videoTime, setVideoTime] = useState(0);
-      const [videoDuration, setVideoDuration] = useState(0);
-
-      const recognitionRef = useRef(null);
-      const recordingRef = useRef(false);
-      const transcriptRef = useRef('');
-      
-      // Video refs
-      const videoPreviewRef = useRef(null);
-      const videoResultRef = useRef(null);
-      const mediaRecorderRef = useRef(null);
-      const streamRef = useRef(null);
-      const chunksRef = useRef([]);
-      const timerRef = useRef(null);
-
-      // Rotate taglines
-      useEffect(() => {
-        const interval = setInterval(() => {
-          setTaglineIndex(i => (i + 1) % taglines.length);
-        }, 4000);
-        return () => clearInterval(interval);
-      }, []);
-
-      // Setup speech recognition
-      useEffect(() => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) return;
-
-        const rec = new SR();
-        rec.continuous = false;
-        rec.interimResults = true;
-        rec.lang = 'en-US';
-
-        rec.onresult = (e) => {
-          const res = e.results[0];
-          if (res.isFinal) {
-            transcriptRef.current = (transcriptRef.current + ' ' + res[0].transcript).trim();
-            setTranscript(transcriptRef.current);
-            setInterim('');
-          } else {
-            setInterim(res[0].transcript);
-          }
+  // ---------- voice ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
+  if (SR) {
+    $('btnMic').hidden = false;
+    $('btnMic').onclick = function () {
+      if (listening) { try { rec.stop(); } catch (e) {} return; }
+      try {
+        rec = new SR(); rec.lang = navigator.language || 'en-US'; rec.interimResults = false; rec.continuous = true;
+        var base = inp.value;
+        rec.onresult = function (ev) {
+          var said = ''; for (var i = 0; i < ev.results.length; i++) if (ev.results[i].isFinal) said += ev.results[i][0].transcript;
+          inp.value = (base ? base.replace(/\s*$/, ' ') : '') + said.trim(); run();
         };
+        rec.onend = function () { listening = false; $('btnMic').classList.remove('on'); $('btnMic').querySelector('span').textContent = 'Talk'; };
+        rec.onerror = function (ev) { if (ev.error === 'not-allowed') toast('Allow the microphone to talk.'); else if (ev.error === 'network') toast('Talk needs a signal. Typing works offline.'); };
+        rec.start(); listening = true; $('btnMic').classList.add('on'); $('btnMic').querySelector('span').textContent = 'Stop';
+      } catch (e) { toast('Voice typing is not available here.'); }
+    };
+  }
 
-        rec.onend = () => {
-          if (recordingRef.current) {
-            setTimeout(() => {
-              if (recordingRef.current) {
-                try { rec.start(); } catch(e) {}
-              }
-            }, 100);
-          }
-        };
+  // ---------- sheets ----------
+  function open(id) { $('scrim').hidden = false; $(id).hidden = false; }
+  function closeAll() { $('scrim').hidden = true; $('sheetSettings').hidden = true; $('sheetHistory').hidden = true; }
+  $('scrim').onclick = closeAll;
+  [].forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.onclick = closeAll; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  $('btnSettings').onclick = function () { paintIgnore(); paintCustom(); $('selTone').value = String(S.tone); open('sheetSettings'); };
+  $('btnHistory').onclick = function () { paintHistory(); open('sheetHistory'); };
 
-        rec.onerror = (e) => {
-          if (e.error !== 'no-speech' && e.error !== 'aborted') {
-            setRecording(false);
-            recordingRef.current = false;
-          }
-        };
+  function paintIgnore() {
+    var words = Object.keys(S.ignore).sort();
+    $('ignoreList').innerHTML = words.length ? words.map(function (w) { return '<span class="chipx">' + esc(w) + '<button data-w="' + esc(w) + '" aria-label="Remove ' + esc(w) + '">×</button></span>'; }).join('') : '<span class="hint" style="margin:0">None yet.</span>';
+  }
+  $('ignoreList').onclick = function (e) { var b = e.target.closest('button[data-w]'); if (!b) return; delete S.ignore[b.dataset.w]; save(); paintIgnore(); run(); };
+  $('ignoreAdd').onclick = function () { var w = $('ignoreIn').value.trim().toLowerCase(); if (!w) return; S.ignore[w] = 1; $('ignoreIn').value = ''; save(); paintIgnore(); run(); };
+  function paintCustom() {
+    $('customList').innerHTML = S.custom.length ? S.custom.map(function (c, i) { return '<div class="chips"><span class="chipx">' + esc(c.from) + ' → ' + esc(c.to) + '<button data-c="' + i + '" aria-label="Remove">×</button></span></div>'; }).join('') : '<p class="hint" style="margin:0 0 10px">None yet.</p>';
+  }
+  $('customList').onclick = function (e) { var b = e.target.closest('button[data-c]'); if (!b) return; S.custom.splice(+b.dataset.c, 1); save(); paintCustom(); run(); };
+  $('customAdd').onclick = function () { var f = $('cFrom').value.trim(), t = $('cTo').value.trim(); if (!f || !t) { toast('Fill in both boxes.'); return; } S.custom.push({ from: f, to: t }); $('cFrom').value = ''; $('cTo').value = ''; save(); paintCustom(); run(); };
+  function paintHistory() {
+    $('histList').innerHTML = S.history.length ? S.history.map(function (h, i) { return '<button class="hist" data-h="' + i + '"><div>' + esc(h.t) + '</div><small>' + new Date(h.at).toLocaleString() + '</small></button>'; }).join('') : '<p class="hint">Nothing yet. Messages you copy or send show up here.</p>';
+  }
+  $('histList').onclick = function (e) { var b = e.target.closest('[data-h]'); if (!b) return; inp.value = S.history[+b.dataset.h].t; closeAll(); run(); };
+  $('clearHist').onclick = function () { S.history = []; save(); toast('Recent messages cleared.'); };
+  $('eraseAll').onclick = function () { if (!confirm('Erase your words, fixes, history and settings on this phone?')) return; try { localStorage.removeItem(KEY); } catch (e) {} S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {} }; curTone = 0; applyTheme(); paintTone(); paintIgnore(); paintCustom(); run(); toast('Erased.'); };
 
-        recognitionRef.current = rec;
-      }, []);
+  // ---------- install + offline ----------
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('btnInstall').hidden = false; });
+  $('btnInstall').onclick = function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.finally(function () { deferred = null; $('btnInstall').hidden = true; }); };
+  window.addEventListener('appinstalled', function () { toast('Installed. Look for it in your Share menu.'); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
 
-      // Setup camera when video mode selected
-      const setupCamera = async () => {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ 
-            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, 
-            audio: true 
-          });
-          streamRef.current = stream;
-          setCameraReady(true);
-          
-          // Wait a tick for the video element to render, then attach stream
-          setTimeout(() => {
-            if (videoPreviewRef.current && streamRef.current) {
-              videoPreviewRef.current.srcObject = streamRef.current;
-              videoPreviewRef.current.play().catch(e => console.log('Autoplay blocked:', e));
-            }
-          }, 100);
-        } catch (err) {
-          console.error('Camera error:', err);
-          alert('Could not access camera. Please allow camera permissions and make sure you are on HTTPS.');
-        }
-      };
-      
-      // Re-attach stream when video element becomes available
-      useEffect(() => {
-        if (cameraReady && videoPreviewRef.current && streamRef.current) {
-          videoPreviewRef.current.srcObject = streamRef.current;
-          videoPreviewRef.current.play().catch(e => console.log('Autoplay blocked:', e));
-        }
-      }, [cameraReady]);
-
-      const stopCamera = () => {
-        if (streamRef.current) {
-          streamRef.current.getTracks().forEach(track => track.stop());
-          streamRef.current = null;
-        }
-        setCameraReady(false);
-      };
-
-      // Handle mode change
-      useEffect(() => {
-        if (mode === 'video' && screen === 'home') {
-          setupCamera();
-        } else {
-          stopCamera();
-        }
-        return () => stopCamera();
-      }, [mode, screen]);
-
-      const startRecording = () => {
-        transcriptRef.current = '';
-        setTranscript('');
-        setInterim('');
-        setRecording(true);
-        recordingRef.current = true;
-        setScreen('record');
-        try { recognitionRef.current?.start(); } catch(e) {}
-      };
-
-      const stopRecording = () => {
-        setRecording(false);
-        recordingRef.current = false;
-        try { recognitionRef.current?.stop(); } catch(e) {}
-        
-        const text = transcriptRef.current.trim();
-        if (text) {
-          setResult(checkGrammar(text));
-          setScreen('results');
-        } else {
-          setScreen('home');
-        }
-      };
-
-      const checkTyped = () => {
-        if (!typed.trim()) return;
-        setTranscript(typed);
-        setResult(checkGrammar(typed));
-        setScreen('results');
-      };
-
-      // Video recording functions
-      const startVideoRecording = () => {
-        if (!streamRef.current) return;
-        
-        chunksRef.current = [];
-        const mediaRecorder = new MediaRecorder(streamRef.current, { mimeType: 'video/webm' });
-        
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) {
-            chunksRef.current.push(e.data);
-          }
-        };
-        
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(chunksRef.current, { type: 'video/webm' });
-          setVideoBlob(blob);
-          setVideoDuration(videoTime);
-          setScreen('videoResult');
-          stopCamera();
-        };
-        
-        mediaRecorderRef.current = mediaRecorder;
-        mediaRecorder.start(1000);
-        setVideoRecording(true);
-        setVideoTime(0);
-        
-        // Timer
-        timerRef.current = setInterval(() => {
-          setVideoTime(t => {
-            if (t >= 89) {
-              stopVideoRecording();
-              return 90;
-            }
-            return t + 1;
-          });
-        }, 1000);
-      };
-
-      const stopVideoRecording = () => {
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-          timerRef.current = null;
-        }
-        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-          mediaRecorderRef.current.stop();
-        }
-        setVideoRecording(false);
-      };
-
-      const copyText = (text) => {
-        navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      };
-
-      const goHome = () => {
-        setScreen('home');
-        setTranscript('');
-        setInterim('');
-        setTyped('');
-        setResult(null);
-        setVideoBlob(null);
-        setVideoTime(0);
-        setVideoDuration(0);
-        if (timerRef.current) clearInterval(timerRef.current);
-      };
-
-      const currentTagline = taglines[taglineIndex];
-
-      // HOME SCREEN
-      if (screen === 'home') {
-        return (
-          <div className="app">
-            <div className="header">
-              <div className="logo">
-                <LogoIcon />
-                <div className="logo-text">
-                  <span className="logo-write">Write</span>
-                  <span className="logo-right">Right</span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="tagline-area">
-              <p className="tagline">
-                {currentTagline.main} <span className="tagline-highlight">{currentTagline.highlight}</span>
-              </p>
-            </div>
-            
-            <div className="main">
-              <div className="mode-toggle">
-                <button className={`mode-btn ${mode === 'voice' ? 'active' : ''}`} onClick={() => setMode('voice')}>
-                  🎤 Voice
-                </button>
-                <button className={`mode-btn ${mode === 'type' ? 'active' : ''}`} onClick={() => setMode('type')}>
-                  ⌨️ Type
-                </button>
-                <button className={`mode-btn ${mode === 'video' ? 'active video-active' : ''}`} onClick={() => setMode('video')}>
-                  🎥 Video
-                </button>
-              </div>
-
-              {mode === 'voice' && (
-                <div className="record-area">
-                  <div className="record-btn-wrapper idle">
-                    <div className="record-ring"></div>
-                    <div className="record-ring"></div>
-                    <div className="record-ring"></div>
-                    <button className="record-btn" onClick={startRecording}>
-                      <div className="mic-icon"><MicIcon /></div>
-                    </button>
-                    <div className="sound-waves">
-                      {[...Array(7)].map((_, i) => <div key={i} className="wave-bar"></div>)}
-                    </div>
-                  </div>
-                  <div className="record-text">
-                    <p>Tap to speak</p>
-                    <small>Voice-to-text with instant polish</small>
-                  </div>
-                </div>
-              )}
-
-              {mode === 'type' && (
-                <div className="type-area">
-                  <textarea 
-                    placeholder="Type or paste your text here..."
-                    value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
-                  />
-                  <button className="primary-btn" disabled={!typed.trim()} onClick={checkTyped}>
-                    Check Grammar
-                  </button>
-                </div>
-              )}
-
-              {mode === 'video' && (
-                <div className="video-area">
-                  <div className="video-preview-container">
-                    <video 
-                      ref={videoPreviewRef} 
-                      className="video-preview" 
-                      autoPlay 
-                      muted 
-                      playsInline
-                      webkit-playsinline="true"
-                    />
-                    {!cameraReady && (
-                      <div style={{
-                        position: 'absolute',
-                        top: 0, left: 0, right: 0, bottom: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        background: '#000',
-                        color: '#6b7280',
-                        fontSize: '14px',
-                        gap: '12px'
-                      }}>
-                        <div style={{fontSize: '40px'}}>🎥</div>
-                        <div>Requesting camera access...</div>
-                        <button className="primary-btn purple" style={{width: 'auto', padding: '12px 24px', marginTop: '8px'}} onClick={setupCamera}>
-                          Enable Camera
-                        </button>
-                      </div>
-                    )}
-                    {videoRecording && (
-                      <div className={`video-timer ${videoTime >= 75 ? 'timer-critical' : videoTime >= 60 ? 'timer-warning' : ''}`}>
-                        <div className="timer-dot"></div>
-                        {formatTime(videoTime)} / 1:30
-                      </div>
-                    )}
-                    {cameraReady && (
-                      <div className="video-controls-overlay">
-                        <button 
-                          className={`video-record-btn ${videoRecording ? 'recording' : ''}`}
-                          onClick={videoRecording ? stopVideoRecording : startVideoRecording}
-                        >
-                          <div className="inner"></div>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <div className="video-hint">
-                    {!cameraReady 
-                      ? 'Allow camera access to record video'
-                      : videoRecording 
-                        ? 'Tap the square to stop recording' 
-                        : 'Tap the circle to start recording (90 sec max)'}
-                  </div>
-                </div>
-              )}
-            </div>
-            
-            <div className="features">
-              <div className="feature"><span>⚡</span> Instant</div>
-              <div className="feature"><span>🔒</span> Private</div>
-              <div className="feature"><span>📱</span> Share Direct</div>
-            </div>
-          </div>
-        );
-      }
-
-      // RECORDING SCREEN (Voice)
-      if (screen === 'record') {
-        return (
-          <div className="app">
-            <div className="header">
-              <button className="back-btn" onClick={stopRecording}>
-                <svg viewBox="0 0 24 24" strokeLinecap="round"><path d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-              <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
-                <div className="status-dot"></div>
-                <span className="status-text">Recording</span>
-              </div>
-              <div style={{width:'44px'}}></div>
-            </div>
-
-            <div className="main">
-              <div className="record-area">
-                <div className="record-btn-wrapper recording">
-                  <div className="record-ring"></div>
-                  <div className="record-ring"></div>
-                  <div className="record-ring"></div>
-                  <button className="record-btn recording">
-                    <div className="mic-icon"><MicIcon /></div>
-                  </button>
-                  <div className="sound-waves">
-                    {[...Array(7)].map((_, i) => <div key={i} className="wave-bar"></div>)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="transcript-box">
-                <p>
-                  {transcript}
-                  {interim && <span className="interim"> {interim}</span>}
-                  {!transcript && !interim && <span className="placeholder">Listening...</span>}
-                </p>
-              </div>
-
-              <button className="primary-btn" onClick={stopRecording}>Done Speaking</button>
-            </div>
-          </div>
-        );
-      }
-
-      // TEXT RESULTS SCREEN
-      if (screen === 'results' && result) {
-        const scoreClass = result.score >= 80 ? 'good' : result.score >= 60 ? 'ok' : 'bad';
-        
-        return (
-          <div className="app">
-            <div className="header">
-              <button className="back-btn" onClick={goHome}>
-                <svg viewBox="0 0 24 24" strokeLinecap="round"><path d="M15 19l-7-7 7-7"/></svg>
-              </button>
-              <div className="logo"><LogoIcon /></div>
-              <div style={{width:'44px'}}></div>
-            </div>
-
-            <div className="results">
-              <div className="score-display">
-                <div className={`score-circle ${scoreClass}`}>{result.score}</div>
-                <div className="score-label">Grammar Score</div>
-              </div>
-
-              <div className="result-section">
-                <div className="result-label">
-                  <span>Corrected</span>
-                  <button className="copy-btn" onClick={() => copyText(result.corrected)}>
-                    {copied ? '✓ Copied!' : '📋 Copy'}
-                  </button>
-                </div>
-                <div className="result-box corrected">
-                  <p>{result.corrected}</p>
-                </div>
-              </div>
-
-              <div className="result-section">
-                <div className="result-label"><span>Original</span></div>
-                <div className="result-box original">
-                  <p>{transcript}</p>
-                </div>
-              </div>
-
-              {result.corrections.length > 0 ? (
-                <div className="result-section">
-                  <div className="result-label">
-                    <span>{result.corrections.length} Correction{result.corrections.length !== 1 ? 's' : ''}</span>
-                  </div>
-                  {result.corrections.map((c, i) => (
-                    <div key={i} className={`correction-item ${c.cat}`}>
-                      <div className="correction-change">
-                        <span className="correction-old">"{c.old}"</span>
-                        <span className="correction-arrow">→</span>
-                        <span className="correction-new">"{c.new}"</span>
-                      </div>
-                      <div className="correction-rule">{c.rule}</div>
-                      <div className="correction-explain">{c.explain}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="perfect-box">
-                  <div className="perfect-icon">
-                    <svg viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7"/></svg>
-                  </div>
-                  <div className="perfect-text">Perfect!</div>
-                  <div className="perfect-sub">No corrections needed</div>
-                </div>
-              )}
-
-              <div className="action-btns">
-                <button className="action-btn secondary" onClick={goHome}>New</button>
-                <button className="action-btn primary share-btn" onClick={() => shareToMessages(result.corrected)}>
-                  📩 Send
-                </button>
-              </div>
-              
-              <div className="action-btns" style={{marginTop: '8px'}}>
-                <button className="action-btn primary" onClick={() => copyText(result.corrected)}>
-                  📋 Copy Text
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      // VIDEO RESULTS SCREEN
-      if (screen === 'videoResult' && videoBlob) {
-        const videoUrl = URL.createObjectURL(videoBlob);
-        const fileSize = (videoBlob.size / (1024 * 1024)).toFixed(1);
-        
-        return (
-          <div className="app">
-            <div className="header">
-              <button className="back-btn" onClick={goHome}>
-                <svg viewBox="0 0 24 24" strokeLinecap="round"><path d="M15 19l-7-7 7-7"/></svg>
-              </button>
-              <div className="logo"><LogoIcon /></div>
-              <div style={{width:'44px'}}></div>
-            </div>
-
-            <div className="results">
-              <div className="video-result-container">
-                <video 
-                  ref={videoResultRef}
-                  className="video-result" 
-                  src={videoUrl} 
-                  controls 
-                  playsInline
-                />
-              </div>
-              
-              <div className="video-info">
-                <div className="video-info-item">
-                  <div className="video-info-label">Duration</div>
-                  <div className="video-info-value">{formatTime(videoDuration)}</div>
-                </div>
-                <div className="video-info-item">
-                  <div className="video-info-label">Size</div>
-                  <div className="video-info-value">{fileSize} MB</div>
-                </div>
-                <div className="video-info-item">
-                  <div className="video-info-label">Format</div>
-                  <div className="video-info-value">WebM</div>
-                </div>
-              </div>
-
-              <div className="action-btns">
-                <button className="action-btn secondary" onClick={goHome}>New</button>
-                <button className="action-btn primary share-btn" onClick={() => shareVideo(videoBlob, 'share')}>
-                  📤 Share
-                </button>
-              </div>
-              
-              <div className="action-btns" style={{marginTop: '8px'}}>
-                <button className="action-btn primary sms-btn" onClick={() => shareVideo(videoBlob, 'sms')}>
-                  💬 Message
-                </button>
-                <button className="action-btn primary email-btn" onClick={() => shareVideo(videoBlob, 'email')}>
-                  📧 Email
-                </button>
-              </div>
-              
-              <div className="action-btns" style={{marginTop: '8px'}}>
-                <button className="action-btn secondary" onClick={() => downloadVideo(videoBlob)}>
-                  ⬇️ Download Video
-                </button>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      return null;
+  // ---------- shared in from another app (share target or ?text=) ----------
+  try {
+    var q = new URLSearchParams(location.search);
+    var parts = [q.get('title'), q.get('text'), q.get('url')].filter(function (v, i, a) { return v && v.trim() && a.indexOf(v) === i; });
+    if (parts.length) {
+      if (parts.length > 1 && parts[0] && parts[1] && parts[1].indexOf(parts[0]) === 0) parts.shift();
+      inp.value = parts.join(' ');
+      $('sharedBanner').hidden = false;
+      if (history.replaceState) history.replaceState(null, '', location.pathname);
     }
+  } catch (e) {}
 
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
+  $('ver').textContent = 'v' + WWR.version;
+  applyTheme(); paintTone(); run();
+})();
+</script>
 </body>
 </html>

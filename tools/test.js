@@ -1,0 +1,63 @@
+const path = require('path');
+const W = require(path.join(__dirname, 'engine.js'));
+const cases = [
+  // [input, tone, expected]
+  ["your going to love it", 0, "You're going to love it"],
+  ["i seen him yesterday and he dont care", 0, "I saw him yesterday and he doesn't care"],
+  ["their going to the store", 0, "They're going to the store"],
+  ["their is a problem with there car", 0, "There is a problem with their car"],
+  ["its a nice day and the dog wagged it's own tail", 0, "It's a nice day and the dog wagged its own tail"],
+  ["i should of known better then that", 0, "I should have known better than that"],
+  ["we was waiting for alot of people", 0, "We were waiting for a lot of people"],
+  ["im sorry i cant make it, ill call you tomorow", 0, "I'm sorry I can't make it, I'll call you tomorrow"],
+  ["thats to bad. i love you to", 0, "That's too bad. I love you too"],
+  ["i need a apple and an banana", 0, "I need an apple and a banana"],
+  ["it is a hour away and a honest mistake", 0, "It is an hour away and an honest mistake"],
+  ["the the meeting is on monday", 0, "The meeting is on Monday"],
+  ["hey.how are you", 0, "Hey. How are you"],
+  ["u r late again, ur boss called. pls call back", 1, "You are late again, your boss called. Please call back."],
+  ["ur welcome", 1, "You're welcome"],
+  ["idk if i can make it tmrw", 1, "I don't know if I can make it tomorrow."],
+  ["yeah im gonna be there, we gotta finish it!!!", 2, "Yes I'm going to be there, we have to finish it!"],
+  ["I definately recieved it", 0, "I definitely received it"],
+  ["for all intensive purposes it works", 0, "For all intents and purposes it works"],
+  ["he have to go. i been busy", 0, "He has to go. I've been busy"],
+  ["we was suppose to go", 0, "We were supposed to go"],
+  ["does he have a car", 0, "Does he have a car"],
+  ["Check https://example.com/i.html and e.g. stuff", 0, "Check https://example.com/i.html and e.g. stuff"],
+  ["I use to live there", 0, "I used to live there"],
+  ["what time r u coming", 1, "What time are you coming?"],
+  ["I know that that is true", 0, "I know that that is true"],
+  ["an FBI agent and a MRI", 0, "An FBI agent and a MRI"],
+  ["call me at 5. thanks", 0, "Call me at 5. Thanks"],
+  ["ok... see you soon", 0, "OK... see you soon"],
+  ["DONT do that", 0, "DON'T do that"],
+  ["i.e. this is fine", 0, "I.e. this is fine"],
+  ["I'm a university student, a one-time thing, a European trip", 0, "I'm a university student, a one-time thing, a European trip"],
+];
+let pass = 0, fail = 0;
+for (const [inp, tone, exp] of cases) {
+  const r = W.check(inp, { tone });
+  const out = W.apply(inp, r.edits);
+  if (out === exp) pass++; else { fail++; console.log('FAIL', JSON.stringify(inp), '\n  got ', JSON.stringify(out), '\n  want', JSON.stringify(exp)); }
+}
+// skip test
+const t = "your going";
+const r = W.check(t, {});
+const skip = {}; skip[r.edits[0].id] = true;
+console.log('skip ->', JSON.stringify(W.apply(t, r.edits, skip)));
+// ignore + custom
+const r2 = W.check("call alarm.com about the dmp panel", { custom: [{ from: 'alarm.com', to: 'Alarm.com' }, { from: 'dmp', to: 'DMP' }] });
+console.log('custom ->', W.apply("call alarm.com about the dmp panel", r2.edits));
+console.log(`${pass} passed, ${fail} failed`);
+const extra = [
+  ["the kids are over there going crazy", 0, "The kids are over there going crazy"],
+  ["Their house is big and there is room", 0, "Their house is big and there is room"],
+  ["is there not a better way", 0, "Is there not a better way"],
+  ["I'll be there at 5", 0, "I'll be there at 5"],
+  ["I got to go", 0, "I got to go"],
+  ["Send it to me", 0, "Send it to me"],
+  ["I am ill today", 0, "I am ill today"],
+  ["my user id is 42", 0, "My user id is 42"],
+];
+let p2=0; for (const [inp,tone,exp] of extra){const r=W.check(inp,{tone});const o=W.apply(inp,r.edits); if(o===exp)p2++; else console.log('FAIL2',inp,'->',o);} console.log('extra',p2,'/',extra.length);
