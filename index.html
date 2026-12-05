@@ -133,6 +133,31 @@
   .sect { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
   .sect p { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  /* Location */
+  .locspot { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .locspot .addr { font-size: 16px; font-weight: 600; margin: 0 0 10px; line-height: 1.4; word-break: break-word; }
+  .locspot .addr.wait { color: var(--muted); font-weight: 500; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .place { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px; }
+  .place b { font-size: 15px; }
+  .place span { color: var(--muted); font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .place .x { border: 0; background: transparent; color: var(--muted); font-size: 18px; padding: 0 4px; }
+  .peek { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); }
+  .peek .tiles { position: relative; height: 180px; overflow: hidden; background: var(--chip); }
+  .peek .tiles img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; -webkit-user-drag: none; }
+  [data-theme="dark"] .peek .tiles img { filter: brightness(.82) contrast(1.05); }
+  .peek .pin { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -30px 0 0 -15px; z-index: 2; pointer-events: none; }
+  .peek .pin path { fill: #D93025; stroke: #fff; stroke-width: 1.5; }
+  .peek .pin circle { fill: #fff; }
+  .peek .attr { position: absolute; right: 4px; bottom: 3px; z-index: 2; font-size: 10px; background: rgba(255,255,255,.85); color: #333; padding: 1px 5px; border-radius: 4px; }
+  .peek .fallback { padding: 18px 14px; font-size: 14px; color: var(--muted); }
+  .peek .fallback b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+  .peek .bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+  .peek .bar span { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .peek .bar a { text-decoration: none; color: inherit; }
+  .place .m { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 3px 8px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .chk input { margin-top: 3px; accent-color: var(--accent); }
   .chipx { background: var(--chip); border-radius: 999px; padding: 6px 6px 6px 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
   .chipx button { border: 0; background: transparent; width: 24px; height: 24px; border-radius: 50%; color: var(--muted); font-size: 16px; line-height: 1; }
   .hist { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; width: 100%; text-align: left; background: var(--card); }
@@ -171,9 +196,14 @@
     <textarea id="inp" placeholder="Type, paste, or tap Talk and say it..." autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Your message"></textarea>
     <div class="inrow">
       <button class="pill" id="btnMic" hidden><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Talk</span></button>
+      <button class="pill" id="btnLoc" aria-label="Drop my location"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Location</button>
       <button class="pill" id="btnPaste"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Paste</button>
       <button class="pill" id="btnClear">Clear</button>
       <span class="count" id="count"></span>
+    </div>
+    <div class="peek" id="peek" hidden aria-label="Map">
+      <div class="tiles" id="peekTiles"></div>
+      <div class="bar"><span id="peekLabel"></span><a class="mini" id="peekOpen" target="_blank" rel="noopener">Open in Maps</a><button class="mini" id="peekHide" aria-label="Hide map">Hide</button></div>
     </div>
   </section>
 
@@ -225,7 +255,7 @@
     </details>
     <details>
       <summary>Is it really private?</summary>
-      <p>Yes. The grammar check runs on your phone. Your words are never sent to a server, and the app works with no signal once it's loaded. Talk-to-type uses your phone's own voice typing, which may use the internet.</p>
+      <p>Yes. The grammar check runs on your phone. Your words are never sent to a server, and the app works with no signal once it's loaded. Talk-to-type uses your phone's own voice typing, which may use the internet. Location is read only when you tap it. Turning it into a street address asks OpenStreetMap; you can switch that off and send a map link instead. Saved places stay on your phone.</p>
     </details>
   </section>
 
@@ -255,7 +285,7 @@
   </div>
   <div class="sect">
     <h2>Your data</h2>
-    <p>Everything stays on this phone. Nothing is uploaded.</p>
+    <p>Your words, places and history stay on this phone. Nothing you write is uploaded.</p>
     <div class="row"><button class="mini" id="clearHist">Clear recent messages</button><button class="mini danger" id="eraseAll">Erase everything</button></div>
   </div>
 </div>
@@ -265,6 +295,32 @@
   <h3>Recent <button class="mini" data-close>Done</button></h3>
   <p class="hint" style="margin-top:-6px">The last 25 messages you copied or sent. Tap one to use it again.</p>
   <div id="histList"></div>
+</div>
+
+<div class="sheet" id="sheetLoc" hidden role="dialog" aria-label="Drop my location">
+  <div class="grab"></div>
+  <h3>Drop my location <button class="mini" data-close>Done</button></h3>
+  <div class="locspot">
+    <p class="addr wait" id="locAddr">Finding you...</p>
+    <div class="btnrow">
+      <button class="mini" id="locAddAddr" disabled>Add address</button>
+      <button class="mini" id="locAddMap" disabled>Add map link</button>
+      <button class="mini" id="locShowMap" disabled>Show map</button>
+      <button class="mini" id="locSave" disabled>Save as a place</button>
+      <button class="mini" id="locRetry" hidden>Try again</button>
+    </div>
+  </div>
+  <h2>On my way</h2>
+  <div class="chips" id="etaChips">
+    <button class="mini" data-eta="5">5 min</button><button class="mini" data-eta="10">10 min</button><button class="mini" data-eta="15">15 min</button><button class="mini" data-eta="20">20 min</button><button class="mini" data-eta="30">30 min</button>
+  </div>
+  <div class="sect">
+    <h2>My places</h2>
+    <p>One tap adds the address. Saved only on this phone.</p>
+    <div id="placeList"></div>
+    <div class="row"><input id="plName" placeholder="Name, like Home or Office" autocapitalize="words" style="max-width:38%"><input id="plAddr" placeholder="Address" autocapitalize="words"><button class="mini" id="plAdd">Add</button></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="locLookup"> <span>Turn GPS into a street address and put saved places on the map. This sends that spot or address to OpenStreetMap to look it up. Turn it off and you get a map link only, worked out on your phone.</span></label>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -656,12 +712,14 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var KEY = 'wwr.v2';
-  var S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {} };
+  var S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {}, places: [], lookup: true };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in saved) S[k] = saved[k]; } catch (e) {}
   if (typeof S.tone !== 'number') S.tone = 0;
+  if (!Array.isArray(S.places)) S.places = [];
+  if (typeof S.lookup !== 'boolean') S.lookup = true;
   S.skip = {};
   var curTone = S.tone;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify({ theme: S.theme, tone: S.tone, ignore: S.ignore, custom: S.custom, history: S.history })); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ theme: S.theme, tone: S.tone, ignore: S.ignore, custom: S.custom, history: S.history, places: S.places, lookup: S.lookup })); } catch (e) {} }
 
   var inp = $('inp'), out = $('out');
   var last = { text: '', edits: [], score: 100, fixed: '' };
@@ -821,12 +879,133 @@
 
   // ---------- sheets ----------
   function open(id) { $('scrim').hidden = false; $(id).hidden = false; }
-  function closeAll() { $('scrim').hidden = true; $('sheetSettings').hidden = true; $('sheetHistory').hidden = true; }
+  function closeAll() { $('scrim').hidden = true; $('sheetSettings').hidden = true; $('sheetHistory').hidden = true; $('sheetLoc').hidden = true; }
   $('scrim').onclick = closeAll;
   [].forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.onclick = closeAll; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
   $('btnSettings').onclick = function () { paintIgnore(); paintCustom(); $('selTone').value = String(S.tone); open('sheetSettings'); };
   $('btnHistory').onclick = function () { paintHistory(); open('sheetHistory'); };
+
+  // ---------- location ----------
+  var spot = null, selA = 0, selB = 0;
+  function insertText(t, sentence) {
+    var v = inp.value, a = Math.min(selA, v.length), b = Math.min(selB, v.length);
+    var before = v.slice(0, a), after = v.slice(b);
+    if (sentence && before.trim() && !/[.!?,:;]\s*$/.test(before)) before = before.replace(/\s+$/, '') + '.';
+    if (before && !/\s$/.test(before)) before += ' ';
+    if (after && !/^\s/.test(after)) t += ' ';
+    inp.value = before + t + after;
+    selA = selB = (before + t).length;
+    try { inp.setSelectionRange(selA, selA); } catch (e) {}
+    run(); toast('Added.');
+  }
+  var ABBR = { street: 'St', avenue: 'Ave', road: 'Rd', drive: 'Dr', boulevard: 'Blvd', lane: 'Ln', court: 'Ct', place: 'Pl', parkway: 'Pkwy', circle: 'Cir', highway: 'Hwy', terrace: 'Ter', trail: 'Trl' };
+  var DIRS = { north: 'N', south: 'S', east: 'E', west: 'W', northeast: 'NE', northwest: 'NW', southeast: 'SE', southwest: 'SW' };
+  function shortRoad(r) {
+    var w = r.split(' ');
+    if (w.length > 1 && DIRS[w[0].toLowerCase()]) w[0] = DIRS[w[0].toLowerCase()];
+    var l = w.length - 1; if (l > 0 && ABBR[w[l].toLowerCase()]) w[l] = ABBR[w[l].toLowerCase()];
+    return w.join(' ');
+  }
+  function fmtAddr(j) {
+    var a = j.address || {}, line1 = '';
+    if (a.road) line1 = (a.house_number ? a.house_number + ' ' : '') + shortRoad(a.road);
+    else if (a.amenity || a.building || a.shop) line1 = a.amenity || a.building || a.shop;
+    var city = a.city || a.town || a.village || a.hamlet || a.suburb || '';
+    var iso = a['ISO3166-2-lvl4'] || ''; var st = /^US-/.test(iso) ? iso.slice(3) : (a.state || '');
+    var tail = [st, a.postcode].filter(Boolean).join(' ');
+    var parts = [line1, city, tail].filter(Boolean);
+    return parts.length ? parts.join(', ') : (j.display_name || '');
+  }
+  function mapLink(p) { return 'https://www.google.com/maps/search/?api=1&query=' + p.lat.toFixed(5) + ',' + p.lng.toFixed(5); }
+  function setSpot(text, ready) {
+    var el = $('locAddr'); el.textContent = text; el.classList.toggle('wait', !ready);
+  }
+  function lookup(p) {
+    if (!S.lookup || !navigator.onLine) { setSpot('Map link ready. ' + (navigator.onLine ? 'Street lookup is off.' : 'No signal for a street address.'), true); return; }
+    setSpot('Looking up the street address...', false);
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=' + p.lat.toFixed(6) + '&lon=' + p.lng.toFixed(6);
+    fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { clearTimeout(tm); var t = fmtAddr(j); if (!t) throw 0; p.addr = t; setSpot(t, true); $('locAddAddr').disabled = false; $('locSave').disabled = false; })
+      .catch(function () { clearTimeout(tm); setSpot('Could not find a street address here. The map link still works.', true); });
+  }
+  function locate() {
+    spot = null; $('locAddAddr').disabled = true; $('locAddMap').disabled = true; $('locShowMap').disabled = true; $('locSave').disabled = true; $('locRetry').hidden = true;
+    if (!navigator.geolocation) { setSpot('This browser cannot read your location.', true); return; }
+    setSpot('Finding you...', false);
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      spot = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+      $('locAddMap').disabled = false; $('locShowMap').disabled = false; lookup(spot);
+    }, function (err) {
+      $('locRetry').hidden = false;
+      setSpot(err.code === 1 ? 'Location is blocked. Allow location for this site in your browser settings, then try again.' : 'Could not get a GPS fix. Step near a window or outside and try again.', true);
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  }
+  function paintPlaces() {
+    $('placeList').innerHTML = S.places.length ? S.places.map(function (pl, i) {
+      return '<div class="place" data-i="' + i + '" role="button" tabindex="0"><b>' + esc(pl.name) + '</b><span>' + esc(pl.addr) + '</span><button class="m" data-map="' + i + '" aria-label="Map ' + esc(pl.name) + '">Map</button><button class="x" data-del="' + i + '" aria-label="Remove ' + esc(pl.name) + '">×</button></div>';
+    }).join('') : '<p class="hint" style="margin:0 0 10px">None yet. Add Home, Work or any spot you send a lot.</p>';
+  }
+  $('placeList').onclick = function (e) {
+    var mb = e.target.closest('[data-map]'); if (mb) { e.stopPropagation(); mapPlace(+mb.dataset.map); return; }
+    var d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); var i = +d.dataset.del; if (confirm('Remove ' + S.places[i].name + '?')) { S.places.splice(i, 1); save(); paintPlaces(); } return; }
+    var r = e.target.closest('.place'); if (r) insertText(S.places[+r.dataset.i].addr);
+  };
+  $('plAdd').onclick = function () {
+    var n = $('plName').value.trim(), a = $('plAddr').value.trim();
+    if (!n || !a) { toast('Fill in a name and an address.'); return; }
+    S.places.push({ name: n, addr: a }); $('plName').value = ''; $('plAddr').value = ''; save(); paintPlaces(); toast('Saved on this phone.');
+  };
+  $('locSave').onclick = function () {
+    if (!spot || !spot.addr) return; var n = prompt('Name this place (like Home or Office):', ''); if (!n || !n.trim()) return;
+    S.places.push({ name: n.trim(), addr: spot.addr }); save(); paintPlaces(); toast('Saved on this phone.');
+  };
+  $('locAddAddr').onclick = function () { if (spot && spot.addr) { insertText("I'm at " + spot.addr + '.', true); closeAll(); } };
+  $('locAddMap').onclick = function () { if (spot) { insertText('My location: ' + mapLink(spot), true); closeAll(); } };
+  // map peek: plain OpenStreetMap tiles, shown only on tap, nothing tracked
+  function showPeek(p, label) {
+    var box = $('peekTiles'), H = 180, z = 16, n = Math.pow(2, z);
+    $('peek').hidden = false;
+    var W = box.clientWidth || 320;
+    $('peekLabel').textContent = label;
+    $('peekOpen').href = p.lat != null ? mapLink(p) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(label);
+    function fallback() {
+      box.innerHTML = '<div class="fallback"><b>' + esc(label) + '</b>' + (p.lat != null ? p.lat.toFixed(5) + ', ' + p.lng.toFixed(5) + '<br>' : '') + 'The map needs a signal. Open in Maps works when you are back online.</div>';
+    }
+    if (p.lat == null || !navigator.onLine) { fallback(); return; }
+    var lr = p.lat * Math.PI / 180, fx = (p.lng + 180) / 360 * n, fy = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n;
+    var cx = fx * 256, cy = fy * 256, x0 = Math.floor((cx - W / 2) / 256), x1 = Math.floor((cx + W / 2) / 256), y0 = Math.floor((cy - H / 2) / 256), y1 = Math.floor((cy + H / 2) / 256);
+    var html = '', total = 0, bad = 0;
+    for (var tx = x0; tx <= x1; tx++) for (var ty = y0; ty <= y1; ty++) {
+      total++;
+      html += '<img alt="" referrerpolicy="strict-origin-when-cross-origin" src="https://tile.openstreetmap.org/' + z + '/' + ((tx % n) + n) % n + '/' + ty + '.png" style="left:' + Math.round(tx * 256 - cx + W / 2) + 'px;top:' + Math.round(ty * 256 - cy + H / 2) + 'px">';
+    }
+    html += '<svg class="pin" viewBox="0 0 24 24"><path d="M12 23s-8-7-8-13a8 8 0 0 1 16 0c0 6-8 13-8 13z"/><circle cx="12" cy="10" r="3"/></svg><span class="attr">© OpenStreetMap</span>';
+    box.innerHTML = html;
+    [].forEach.call(box.querySelectorAll('img'), function (im) { im.onerror = function () { bad++; if (bad >= total) fallback(); }; });
+    $('peek').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function mapPlace(i) {
+    var pl = S.places[i]; closeAll();
+    if (pl.lat != null) { showPeek(pl, pl.name + ': ' + pl.addr); return; }
+    if (!S.lookup || !navigator.onLine) { showPeek({}, pl.addr); return; }
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&q=' + encodeURIComponent(pl.addr);
+    fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { if (!j || !j[0]) throw 0; pl.lat = +j[0].lat; pl.lng = +j[0].lon; save(); showPeek(pl, pl.name + ': ' + pl.addr); })
+      .catch(function () { showPeek({}, pl.addr); });
+  }
+  $('locShowMap').onclick = function () { if (!spot) return; closeAll(); showPeek(spot, spot.addr || 'Your location'); };
+  $('peekHide').onclick = function () { $('peek').hidden = true; $('peekTiles').innerHTML = ''; };
+  $('locRetry').onclick = locate;
+  $('etaChips').onclick = function (e) { var b = e.target.closest('[data-eta]'); if (!b) return; insertText('On my way, about ' + b.dataset.eta + ' minutes out.', true); closeAll(); };
+  $('locLookup').onchange = function () { S.lookup = this.checked; save(); if (spot) lookup(spot); };
+  $('btnLoc').onclick = function () {
+    selA = inp.selectionStart != null ? inp.selectionStart : inp.value.length; selB = inp.selectionEnd != null ? inp.selectionEnd : selA;
+    if (document.activeElement !== inp) { selA = selB = inp.value.length; }
+    $('locLookup').checked = S.lookup; paintPlaces(); open('sheetLoc'); locate();
+  };
 
   function paintIgnore() {
     var words = Object.keys(S.ignore).sort();
@@ -844,7 +1023,7 @@
   }
   $('histList').onclick = function (e) { var b = e.target.closest('[data-h]'); if (!b) return; inp.value = S.history[+b.dataset.h].t; closeAll(); run(); };
   $('clearHist').onclick = function () { S.history = []; save(); toast('Recent messages cleared.'); };
-  $('eraseAll').onclick = function () { if (!confirm('Erase your words, fixes, history and settings on this phone?')) return; try { localStorage.removeItem(KEY); } catch (e) {} S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {} }; curTone = 0; applyTheme(); paintTone(); paintIgnore(); paintCustom(); run(); toast('Erased.'); };
+  $('eraseAll').onclick = function () { if (!confirm('Erase your words, fixes, places, history and settings on this phone?')) return; try { localStorage.removeItem(KEY); } catch (e) {} S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {}, places: [], lookup: true }; curTone = 0; applyTheme(); paintTone(); paintIgnore(); paintCustom(); run(); toast('Erased.'); };
 
   // ---------- install + offline ----------
   var deferred = null;
