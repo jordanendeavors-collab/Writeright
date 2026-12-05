@@ -1,5 +1,5 @@
 /* We Write Right service worker: works offline after the first visit. */
-var CACHE = 'wwr-v2.0.0';
+var CACHE = 'wwr-v2.0.1';
 var ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-192.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
@@ -11,8 +11,11 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  var url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/updates/') === 0) return;            // app word-list feed: always from the network
   var isPage = req.mode === 'navigate';
+  if (isPage && url.pathname !== '/' && url.pathname !== '/index.html') return; // other pages (privacy) load normally
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(isPage ? '/index.html' : req, { ignoreSearch: true }).then(function (hit) {
       var net = fetch(req).then(function (res) {

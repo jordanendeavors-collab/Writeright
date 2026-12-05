@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy policy · We Write Right</title>
+<meta name="description" content="We Write Right checks your writing on your own device. It collects nothing and sends nothing you type anywhere.">
+<meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var pref = 'system';
+    try { var s = JSON.parse(localStorage.getItem('wwr.v2') || '{}'); if (s.theme) pref = s.theme; } catch (e) {}
+    var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root { --bg:#F6F6F3; --card:#FFFFFF; --line:#E3E3DE; --text:#1B1C1A; --muted:#62645D; --accent:#0E8A5F; color-scheme: light; }
+  [data-theme="dark"] { --bg:#0E0F11; --card:#17191C; --line:#2A2D31; --text:#ECEDEE; --muted:#A0A4AA; --accent:#34C38F; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:28px 18px 60px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  header img { width:40px; height:40px; }
+  header a { color:var(--text); text-decoration:none; font-weight:700; font-size:18px; }
+  h1 { font-family:Cambria,Georgia,serif; font-size:30px; margin:18px 0 4px; }
+  h2 { font-family:Cambria,Georgia,serif; font-size:20px; margin:28px 0 6px; }
+  p, li { color:var(--text); }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin:18px 0; }
+  .card b { color:var(--accent); }
+  a { color:var(--accent); }
+  ul { padding-left:20px; }
+  footer { margin-top:40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:16px; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="/icons/icon.svg" alt=""><a href="/">We Write Right</a></header>
+<h1>Privacy policy</h1>
+<p class="muted">Effective December 5, 2026. Covers the We Write Right website, Android app (keyboard and bubble) and Chrome extension.</p>
+
+<div class="card"><b>The short version:</b> We Write Right checks your writing on your own device. Nothing you type is sent to us or anyone else. There are no accounts, ads, analytics or trackers, and we don't sell or share data, because we don't collect any.</div>
+
+<h2>Text you check</h2>
+<p>Every check runs on your phone or computer. The text you type or paste is never uploaded, stored by us, or shared. When you close the box or the keyboard, the text is gone unless the app you typed it into keeps it.</p>
+
+<h2>Words the app learns</h2>
+<p>To suggest words as you type, the Android app remembers words and word pairs you use, on your phone only. It never learns from password fields or fields an app marks as private. You can clear what it learned at any time in the app's settings with <i>Forget my words</i>, or turn typing suggestions off.</p>
+
+<h2>Location and saved places</h2>
+<p>Location is optional and is used only when you tap the pin button, to add a map link or an arrival time to your message. It is read once, when you tap, and is not stored or sent anywhere by us. Places you save (like Home or Shop) are kept on your phone only. The map link opens in your own maps app.</p>
+
+<h2>Daily fix updates (Android)</h2>
+<p>Once a day the Android app downloads a small list of new fixes and words from wewriteright.com. The download sends nothing about you or your typing. Like any web request, it reveals your device's IP address to the server; our host (Vercel) may keep standard server logs, which we don't use to identify anyone. The list is signed, so the app only accepts lists we published. You can turn this off in settings with <i>New fixes each day</i>.</p>
+
+<h2>Android keyboard</h2>
+<p>Android shows a standard warning that any keyboard could collect what you type. This one checks your text on the phone and sends none of it anywhere. In password and private fields it shows no fixes and learns nothing.</p>
+
+<h2>Android bubble (accessibility)</h2>
+<p>The version of the app installed from our own download includes an optional floating bubble. It uses Android's accessibility service so it can see the text box you're typing in, show the bubble beside it, and put your fixed text back. It reads only the text box in use, skips password fields, and sends nothing anywhere. The Google Play version does not include the bubble.</p>
+
+<h2>Chrome extension</h2>
+<p>The extension checks text fields on the pages you visit, inside your browser. It has no network access of its own, sends nothing anywhere, and stores only your settings in Chrome's local storage.</p>
+
+<h2>Website</h2>
+<p>wewriteright.com works offline after your first visit and keeps your settings in your browser's local storage. It uses no cookies, analytics or ads.</p>
+
+<h2>Children</h2>
+<p>We Write Right is a general writing tool and is not directed at children under 13. It collects no personal information from anyone.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, we'll update this page and the effective date above.</p>
+
+<h2>Contact</h2>
+<p>Questions about privacy: <span id="contact">[contact email]</span></p>
+
+<footer>We Write Right by Jordan Endeavors · <a href="/">wewriteright.com</a></footer>
+</main>
+</body>
+</html>
