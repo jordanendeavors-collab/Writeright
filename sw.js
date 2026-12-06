@@ -14,6 +14,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (url.pathname.indexOf('/updates/') === 0) return;            // app word-list feed: always from the network
+  if (url.pathname.indexOf('/get/') === 0) return;                // app download page and file: always from the network
   var isPage = req.mode === 'navigate';
   if (isPage && url.pathname !== '/' && url.pathname !== '/index.html') return; // other pages (privacy) load normally
   e.respondWith(caches.open(CACHE).then(function (c) {
