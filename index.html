@@ -14,6 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="spell/spellwords.js" defer></script>
+<script src="spell/spell.js" defer></script>
 <script>
   (function () {
     var pref = 'light';
@@ -270,7 +272,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* We Write Right grammar engine v2
+/* We Write Right grammar engine v2.3
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -357,7 +359,7 @@
     everytime: 'every time', alot: 'a lot', irregardless: 'regardless', tonite: null,
     appt: null, convo: null, pleez: null, recieving: 'receiving', comittee: 'committee',
     adn: 'and', teh: 'the', taht: 'that', hte: 'the', becaus: 'because', wnat: 'want',
-    jsut: 'just', konw: 'know', knwo: 'know', thnk: 'think', abotu: 'about', yuor: 'your'
+    jsut: 'just', konw: 'know', knwo: 'know', thnk: 'think', abotu: 'about', yuor: 'your', wen: 'when', wat: 'what', wut: 'what', becuz: 'because', cuz: null, tomorow: 'tomorrow', tommorrow: 'tomorrow', tmrw: null, alright: null, definately: 'definitely', defiantly: null, seperate: 'separate', untill: 'until', wierd: 'weird', recieve: 'receive', beleive: 'believe', truely: 'truly', occured: 'occurred', neccessary: 'necessary', accross: 'across', basicly: 'basically', finaly: 'finally', realy: 'really', togther: 'together', wich: 'which', whith: 'with', whit: null
   };
 
   var PHRASES = [
@@ -384,12 +386,12 @@
   ];
 
   var POSSESSABLE = 'phone|car|truck|mom|dad|mother|father|house|home|place|number|name|names|friend|friends|wife|husband|kids|kid|son|daughter|job|work|boss|order|account|address|email|stuff|fault|dog|cat|family|parents|brother|sister|money|keys|room|bag|birthday|team|own|turn|food|life|school|teacher|baby';
-  var YOURE_NEXT = 'going|doing|coming|welcome|right|wrong|late|early|so|very|not|being|gonna|always|never|awesome|amazing|crazy|kidding|joking|sure|done|still|really|too|such|just|probably|getting|having|making|taking|looking|working|telling|saying|talking|trying|leaving|supposed|the|a|an|gonna|lucky|hilarious|funny|sweet|beautiful|right';
+  var YOURE_NEXT = 'here|going|doing|coming|welcome|right|wrong|late|early|so|very|not|being|gonna|always|never|awesome|amazing|crazy|kidding|joking|sure|done|still|really|too|such|just|probably|getting|having|making|taking|looking|working|telling|saying|talking|trying|leaving|supposed|the|a|an|gonna|lucky|hilarious|funny|sweet|beautiful|right';
   var THEYRE_NEXT = 'going|coming|doing|getting|gonna|trying|leaving|making|having|saying|talking|working|looking|being|really|always|never|still|probably|supposed|not';
   var ITS_NEXT = 'a|an|the|not|been|going|gonna|so|very|too|ok|okay|fine|about|just|really|still|over|time|me|you|him|her|them|cold|hot|late|early|good|bad|great|fun|hard|easy|true|crazy|raining|getting|only|almost|like|all|my|your|our|their|his|important|possible|nice|cool|awesome|done|here|there|on|off|kinda';
   var TOO_NEXT = 'much|many|late|early|soon|hard|fast|long|short|bad|big|small|far|high|low|hot|cold|expensive|busy|tired|young|old|easy|loud|slow|sweet|funny';
   var COMPARATIVES = 'more|less|better|worse|rather|other|bigger|smaller|faster|slower|older|younger|higher|lower|greater|fewer|harder|easier|cheaper|longer|shorter|nicer|smarter|stronger|happier|larger|sooner|further|farther|taller|richer|worse';
-  var DAYS = { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', january: 'January', february: 'February', april: 'April', june: 'June', july: 'July', september: 'September', october: 'October', november: 'November', december: 'December', christmas: 'Christmas', thanksgiving: 'Thanksgiving', english: 'English', spanish: 'Spanish', american: 'American', mexican: 'Mexican', facebook: 'Facebook', google: 'Google', instagram: 'Instagram', iphone: 'iPhone', ipad: 'iPad', youtube: 'YouTube', wifi: 'Wi-Fi', tv: 'TV' };
+  var DAYS = { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', january: 'January', february: 'February', april: 'April', june: 'June', july: 'July', september: 'September', october: 'October', november: 'November', december: 'December', christmas: 'Christmas', thanksgiving: 'Thanksgiving', english: 'English', spanish: 'Spanish', american: 'American', mexican: 'Mexican', facebook: 'Facebook', google: 'Google', instagram: 'Instagram', iphone: 'iPhone', ipad: 'iPad', youtube: 'YouTube', wifi: 'Wi-Fi', tv: 'TV', easter: 'Easter', halloween: 'Halloween', hanukkah: 'Hanukkah', french: 'French', german: 'German', italian: 'Italian', chinese: 'Chinese', japanese: 'Japanese', korean: 'Korean', canadian: 'Canadian', british: 'British', european: 'European', african: 'African', asian: 'Asian', america: 'America', canada: 'Canada', mexico: 'Mexico', arizona: 'Arizona', texas: 'Texas', california: 'California', florida: 'Florida', colorado: 'Colorado', utah: 'Utah', nevada: 'Nevada', idaho: 'Idaho', montana: 'Montana', wyoming: 'Wyoming', phoenix: 'Phoenix', tucson: 'Tucson', amazon: 'Amazon', netflix: 'Netflix', tiktok: 'TikTok', whatsapp: 'WhatsApp', linkedin: 'LinkedIn', gmail: 'Gmail', android: 'Android', samsung: 'Samsung', microsoft: 'Microsoft', alexa: 'Alexa', siri: 'Siri', chatgpt: 'ChatGPT', paypal: 'PayPal', venmo: 'Venmo', walmart: 'Walmart', costco: 'Costco', bluetooth: 'Bluetooth' };
 
   // Text speak: [pattern word, replacement, minTone]
   var SHORTHAND = {
@@ -417,6 +419,7 @@
   // Each rule: re (global), to (string or fn(match, groups...) -> string|null), cat, title, why, tone (min)
   var R = [];
   function rule(tone, cat, re, to, title, why) { R.push({ tone: tone, cat: cat, re: re, to: to, title: title, why: why }); }
+  function ruleFirst(tone, cat, re, to, title, why) { R.unshift({ tone: tone, cat: cat, re: re, to: to, title: title, why: why }); } // wins over the plain contraction fix
   function wordRe(word, flags) { return new RegExp('(?<![\\w\'’])' + word + '(?![\\w\'’])', flags || 'gi'); }
 
   // Phrases first (highest priority)
@@ -485,14 +488,108 @@
     return /^A/.test(art) ? want.charAt(0).toUpperCase() + want.slice(1) : want;
   }, 'A vs. an', 'Use "an" before a vowel sound and "a" before a consonant sound.');
 
+
+  // Talk-to-text and sound-alike slips (words that are real, but wrong here)
+  var SUBJ = '(?:it|that|this|what|there|here|he|she|who|where|how|which|everything|nothing|something|everyone|everybody|nobody|traffic|dinner|lunch|it\\s+just|that\\s+just)';
+  var AFTER_IS = '(?:the|a|an|not|going|gonna|so|very|too|it|this|that|my|your|his|her|our|their|here|there|on|in|at|ok|okay|fine|good|great|bad|done|ready|still|just|really|almost|about|over|open|closed|late|early|coming|running|getting|working|out|up|off|down|back|home|all|now|you|he|she|why|what|how|when|where)';
+  rule(0, 'dictation', new RegExp('(?<![\\w\'’])(?:ISIS|Isis|isis)(?=\\s+' + AFTER_IS + '\\b)|(?<=\\b' + SUBJ + '\\s+)(?:ISIS|Isis|isis)\\b', 'gi'), function () {
+    var a = arguments, idx = a[a.length - 2], str = a[a.length - 1];
+    var start = !str.slice(0, idx).trim() || /[.!?]\s*$/.test(str.slice(0, idx));
+    return start ? 'Is' : 'is';
+  }, 'Talk-to-text slip', 'Voice typing heard "is" as "ISIS."');
+  rule(0, 'word', /(?<=(?:^|[.!?]\s+))were(?=\s+(?:are|is|r|did|do|does|was|were|you|u|should|can|could|would|will)\b)/gi, function (m) { return /^W/.test(m) ? 'Where' : 'where'; }, 'Where vs. were', '"Where" asks about a place. "Were" is the past of "are."');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:we|they|you|We|They|You)\s+)where(?=\s+(?:going|gonna|coming|at|in|on|there|here|not|so|just|all|both|out|home|told|supposed|talking|trying|looking|waiting|getting|doing)\b)/g, 'were', 'Were vs. where', '"Were" is the past of "are." "Where" asks about a place.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:I|i|you|we|they|don't|didn't|dont|didnt|to|you'd|ya|wanna|gotta|me)\s+)no(?=\s+(?:that|what|how|if|why|when|where|who|it|him|her|them|the|about|anyone|anybody|someone|somebody|my|your|his|their|this|yet)\b)/g, 'know', 'Know vs. no', '"Know" means to be aware. "No" is the opposite of yes.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:to|can|cant|can't|could|couldn't|couldnt|did|didn't|didnt|will|i|I|you|we|they|wanna|gonna|cannot)\s+)here(?=\s+(?:you|me|him|her|them|that|it|from|about|back|anything|something|what|the|us)\b)/g, 'hear', 'Hear vs. here', '"Hear" is with your ears. "Here" is a place.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:to|gonna|wanna|will|can|should|could|go|let's|lets|i'll|I'll|ill)\s+)by(?=\s+(?:a|an|some|it|this|that|these|those|me|you|him|her|them|us|more|new|one|two|tickets|food|groceries|gas|lunch|dinner|coffee|stuff|parts)\b)/g, 'buy', 'Buy vs. by', '"Buy" means to pay for something.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:to|will|won't|wont|don't|dont|didn't|didnt|gonna|might|could|not|never|can't|cant)\s+)loose(?=\s+(?:my|your|his|her|it|the|weight|track|money|time|this|that|them|him|me|us|our|their|a|an|hope|sleep|focus|interest)\b)/gi, 'lose', 'Lose vs. loose', '"Lose" means to misplace or not win. "Loose" means not tight.');
+  rule(0, 'word', /(?<![\w'’])whose(?=\s+(?:going|coming|gonna|ready|there|here|calling|that|this|on|in|up|next|driving|bringing|working|in\s+charge)\b)/gi, function (m) { return /^W/.test(m) ? "Who's" : "who's"; }, "Who's vs. whose", '"Who\'s" means "who is."');
+  rule(0, 'word', /(?<![\w'’])our(?=\s+(?:you|we|they|u)\b)/gi, function (m) { return /^O/.test(m) ? 'Are' : 'are'; }, 'Are vs. our', '"Are" is the verb. "Our" means it belongs to us.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:me|you|us|them|him|her)\s+)two(?=\s*(?:[.!?,]|$))/gi, 'too', 'Too vs. two', '"Too" means "also."');
+  rule(0, 'word', /(?<![\w'’])(?<!\b(?:thanks|thank|due|according|close|next|similar|compared|go|went|talk|talked|spoke|speak|listen|listened|send|sent|give|gave|belong|belongs|refer|refers|apply|applies|mean|means|matter|matters|happen|happened|happens|tell|told|show|showed|known|open|available|welcome|introduce|introduced|sell|sold|reach|reached|explain|explained|related|relevant|important|useful|addressed|attention|access|exposure)\s+)(?<!\b[A-Za-z]+(?:ing|ed)\s+)to(?=\s+(?:much|many)\b)/gi, function (m) { return /^T/.test(m) ? 'Too' : 'too'; }, 'Too vs. to', '"Too much" and "too many" use "too."');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:to|gonna|wanna|will|can|please|i'll|I'll|ill|could|should|gotta)\s+)right(?=\s+(?:a|an|it|this|that|me|you|him|her|them|up|back|down)\b)(?!\s+(?:back|down|up)\s+(?:here|there|now)\b)/g, 'write', 'Write vs. right', '"Write" is putting words down. "Right" means correct or a direction.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:be|been|get|got|go|going|over|out|up|stay|stayed|right|in|from)\s+)their(?=\s*(?:[.!?,]|$)|\s+(?:at|in|by|soon|around|tomorrow|today|tonight|now|early|late|for|before|after|on|until|till|first|yet|already|by|with)\b)/gi, function (m) { return /^T/.test(m) ? 'There' : 'there'; }, 'There vs. their', '"There" is a place. "Their" means it belongs to them.');
+  rule(0, 'word', /(?<=(?:^|[.!?,;]\s*))were(?=\s+(?:all|going|gonna|good|ready|done|here|almost|still|just|heading|running|on\s+(?:it|our|the|my|our)|out\s+of|not\s+(?:going|gonna|sure|ready|done))\b)(?![^.!?\n]*\?)/gi, function (m) { return /^W/.test(m) ? "We're" : "we're"; }, "We're vs. were", '"We\'re" means "we are."');
+  rule(0, 'phrase', /(?<![\w'’])weather\s+or\s+not\b/gi, function (m) { return m.replace(/eather/i, function (x) { return x[0] === 'E' ? 'Hether' : 'hether'; }); }, 'Whether vs. weather', '"Whether" is for choices. "Weather" is rain and sun.');
+
   // Repeated word ("the the")
   rule(0, 'grammar', /(?<![\w'’])([A-Za-z]+)(\s+)\1(?![\w'’])/gi, function (m, w) {
     if (/^(that|had|is|do|bye|ha|no|very|so|really|go|yes|now|hey|well)$/i.test(w)) return null;
     return w;
   }, 'Repeated word', 'The same word shows up twice in a row.');
 
+
+  // ---------- 2.3: grammar, capitals and commas ----------
+  // "is not catch" -> "does not catch" (a plain verb after is/are/was not)
+  var BASE = 'catch|know|want|need|care|work|understand|remember|think|believe|see|hear|get|make|take|give|go|come|matter|happen|seem|agree|have|load|send|let|recognize|detect|exist|belong|sync|respond|connect|pick|fix|catch|notice|pay|accept|allow|support|count|include|apply|stay|reply|ring|beep|arm|disarm|trigger|report|record|play|print|scan|unlock|lock|install|download|upload|open';
+  var BASE_SET = {}; BASE.split('|').forEach(function (w) { BASE_SET[w] = 1; });
+  rule(0, 'grammar', new RegExp("(?<![\\w'’])(is|are|am|was|were)(\\s+not\\s+)(?=(?:" + BASE + ")\\b(?![\\w'’]))", 'gi'), function (m, be, mid) {
+    var a = arguments, str = a[a.length - 1], after = str.slice(a[a.length - 2] + m.length);
+    if (/^work\b/i.test(after) && !/^work\s+(?:on|with|right|anymore|any\s+more|for|in|at|again|well|properly|now|out|together)\b/i.test(after)) return null; // "this is not work" can be right
+    var b = be.toLowerCase(), to = b === 'is' ? 'does' : (b === 'was' || b === 'were') ? 'did' : 'do';
+    return matchCase(be, to) + mid;
+  }, 'Does not, not is not', 'Before a plain action word, use "does not" or "do not."');
+  ruleFirst(0, 'grammar', new RegExp("(?<![\\w'’])(isn['’]t|aren['’]t|wasn['’]t|weren['’]t|isnt|arent|wasnt|werent)(?=\\s+(?:" + BASE + ")\\b(?![\\w'’]))", 'gi'), function (m) {
+    var b = m.toLowerCase().replace(/['’]/, ''), ap = /’/.test(m) ? '’' : "'";
+    return matchCase(m, (b === 'isnt' ? 'doesn' : (b === 'wasnt' || b === 'werent') ? 'didn' : 'don') + ap + 't');
+  }, "Doesn't, not isn't", 'Before a plain action word, use "doesn\'t" or "don\'t."');
+  // "doesn't works" / "didn't went" -> plain verb
+  var PAST = { went: 'go', came: 'come', saw: 'see', knew: 'know', got: 'get', made: 'make', took: 'take', gave: 'give', said: 'say', told: 'tell', thought: 'think', heard: 'hear', found: 'find', left: 'leave', brought: 'bring', bought: 'buy', caught: 'catch', sent: 'send', ate: 'eat', ran: 'run', wrote: 'write', had: 'have', understood: 'understand', paid: 'pay', did: 'do', felt: 'feel', kept: 'keep', meant: 'mean' };
+  var MORE_BASE = 'like|look|feel|help|call|text|answer|check|start|stop|save|show|turn|charge|update|read|open|sound|fit|mean|say|tell|find|leave|bring|buy|eat|run|write|keep|do|go|try|use|live|love|hate|move|change|ask|wait|reach|plan|mind';
+  MORE_BASE.split('|').forEach(function (w) { BASE_SET[w] = 1; });
+  function plainVerb(w) {
+    var l = w.toLowerCase();
+    if (PAST[l]) return PAST[l];
+    if (l === 'has') return 'have';
+    if (l === 'goes') return 'go';
+    if (l === 'does') return 'do';
+    var tries = [];
+    if (/ies$/.test(l)) tries.push(l.slice(0, -3) + 'y');
+    if (/ied$/.test(l)) tries.push(l.slice(0, -3) + 'y');
+    if (/es$/.test(l)) tries.push(l.slice(0, -2));
+    if (/s$/.test(l)) tries.push(l.slice(0, -1));
+    if (/ed$/.test(l)) { tries.push(l.slice(0, -2)); tries.push(l.slice(0, -1)); if (/([a-z])\1ed$/.test(l)) tries.push(l.slice(0, -3)); }
+    for (var i = 0; i < tries.length; i++) if (BASE_SET[tries[i]]) return tries[i];
+    return null;
+  }
+  rule(0, 'grammar', /(?<=(?<![\w'’])(?:doesn['’]t|don['’]t|didn['’]t|doesnt|dont|didnt|does\s+not|did\s+not|do\s+not|can['’]t|cant|can\s+not|cannot|won['’]t|wont|will\s+not)\s+)([a-z]+)(?![\w'’])/gi, function (m) {
+    var v = plainVerb(m);
+    return v && v !== m.toLowerCase() ? v : null;
+  }, 'Plain verb after "don\'t"', 'After "don\'t," "didn\'t" or "can\'t," use the plain word: "didn\'t go," not "didn\'t went."');
+  // "grammatically error" -> "grammatical error"
+  rule(0, 'grammar', /(?<![\w'’])([A-Za-z]{3,}ic)ally(?=\s+(?:error|errors|mistake|mistakes|issue|issues|problem|problems|question|questions|term|terms|skill|skills|knowledge|rule|rules|fact|facts|reason|reasons|point|points|detail|details|change|changes|thing|things)\b)/g, function (m, stem) { return stem + 'al'; }, 'Describing word', 'Before a thing like "error," use "grammatical," not "grammatically."');
+  // "a few error" -> "a few errors"
+  rule(0, 'grammar', /(?<=(?<![\w'’])(?:a\s+few|few|several|many|both|these|those|two|three|four|five|six|seven|eight|nine|ten|multiple|couple\s+of)\s+)(error|mistake|word|comma|letter|day|week|month|year|hour|minute|thing|problem|issue|text|message|email|call|car|truck|job|camera|panel|sensor|customer|dealer|app|phone|file|page|spot|place|ticket|account|site|zone|door|window|tech|time)(?=\s*(?:[.!?,;:]|$)|\s+(?:and|or|but|in|on|at|for|to|from|with|like|that|which|ago|left|later|before|after|i|we|you|they|he|she|it|is|are|was|were|have|had|now|today|yet|here|there|so|too|in|already|this|last|each)\b)/gi, function (m) { return m + 's'; }, 'More than one', 'After "a few," "two" or "these," use the plural: "errors."');
+
+  // Stray capital letters in the middle of a sentence ("went to The store")
+  var MID_LOWER = 'the|a|an|and|or|but|so|to|of|in|on|at|for|with|from|is|are|was|were|it|this|that|my|your|our|their|his|her|we|they|you|he|she|me|him|them|us|not|be|have|has|had|do|does|did|can|would|should|could|just|very|really|all|some|any|every|each|up|down|out|off|over|if|when|where|what|why|how|who|which|then|than|there|here|now|today|tomorrow|tonight|get|got|go|going|come|make|need|want|like|know|see|call|text|send|letter|letters|capital|comma|commas|word|words|error|errors|spot|time|day|thing|things|work|job|home|store|phone|car|house|people|someone|something|anything|everything|nothing|always|never|still|too|also|again|because|about|after|before|into|only|other|more|most|much|many|good|great|new|old|big|small|little|right|left|way|back|well|even|first|last|next|please|thanks|thank|yesterday|bought|went|said|told|took|made|sent|left|came|saw|found|gave|called|asked|tried|used|wanted|needed|looked|worked|picked|fixed|checked';
+  rule(0, 'capital', new RegExp("(?<=(?<![\\w'’])[a-z][a-z'’]*\\s+)(" + MID_LOWER.split('|').map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join('|') + ")(?=\\s+[a-z])(?![\\w'’])", 'g'),
+    function (m) { return m.toLowerCase(); }, 'No capital here', 'Only names and the start of a sentence get a capital letter.');
+  // "capitol letter" -> "capital letter" (the Capitol is a building)
+  rule(0, 'word', /(?<![\w'’])capitol(?=\s+(?:letter|letters|city|cities|gains?|one|punishment|investment|expenses?|budget|improvements?)\b)/gi, 'capital', 'Capital vs. capitol', '"Capitol" is the building. Everything else is "capital."');
+
+  // Commas: replace the space with ", " so the words around it stay untouched
+  var INTRO = 'however|actually|honestly|unfortunately|luckily|basically|meanwhile|otherwise|therefore|besides|finally|hopefully|lastly|overall|seriously|fortunately|obviously|apparently|sadly|personally|instead|also|plus|anyway|anyways|first|second|third|next|then|again|still|yet|so';
+  var SUBJ_START = "(?:i|i'm|im|i'll|i've|i'd|we|we're|you|you're|they|they're|he|he's|she|she's|it|it's|its|that's|thats|there's|theres|the|a|an|this|that|there|my|your|our|their|his|her|nothing|everything|someone|everyone|nobody|no|if|when|let's|lets)";
+  rule(0, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:however|actually|honestly|unfortunately|luckily|basically|meanwhile|otherwise|therefore|besides|finally|hopefully|lastly|overall|seriously|fortunately|obviously|apparently|sadly|personally|instead))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A word like "however" or "honestly" at the start gets a comma after it.');
+  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:also|plus|anyway|anyways))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A word like "anyway" at the start gets a comma after it.');
+  rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:yes|no|yeah|yep|nope|well|oh|ok|okay|sure|hey|hi|hello|sorry))\s+(?=(?:i|i'm|im|i'll|ill|i've|ive|we|you|they|he|she|it|it's|that's|thats|we're|you're|they're|let's|lets|thanks|thank|sounds|please)\b(?![\w'’]))/gi, ', ', 'Comma after yes or no', 'Put a comma after "yes," "no," "well" or "hey" when a sentence follows.');
+  rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:[Tt]hanks|[Tt]hank\s+you|[Hh]ey|[Hh]i|[Hh]ello|[Gg]ood\s+morning|[Gg]ood\s+night))\s+(?=[A-Z][a-z]+(?:\s*[.!?,]|\s*$))/g, ', ', 'Comma before a name', 'Put a comma before the name of the person you are talking to.');
+  rule(1, 'comma', /(?<=(?:^|[.!?]\s+)[^.!?,;\n]*?[A-Za-z'’]+\s+[A-Za-z'’]+\s+(?!all\b|nothing\b|anything\b|not\b)[A-Za-z'’]+)\s+(?=(?:but|so)\s+(?:i|i'm|im|i'll|we|we're|you|you're|they|they're|he|he's|she|she's|it|it's|there|there's)\b(?![\w'’]))/gi, ', ', 'Comma before "but" or "so"', 'When "but" or "so" starts a new thought, put a comma before it.');
+  var WEEKDAY = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday', MONTH = 'january|february|march|april|may|june|july|august|september|october|november|december';
+  rule(0, 'comma', new RegExp('(?<=\\b(?:' + WEEKDAY + '))\\s+(?=(?:' + MONTH + ')\\s+\\d)', 'gi'), ', ', 'Comma in a date', 'Put a comma between the day of the week and the date.');
+  rule(0, 'comma', new RegExp('(?<=\\b(?:' + MONTH + ')\\s+\\d{1,2}(?:st|nd|rd|th)?)\\s+(?=(?:19|20)\\d{2}\\b)', 'gi'), ', ', 'Comma in a date', 'Put a comma between the day and the year.');
+  rule(0, 'comma', /(?<=(?<![\w'’])[A-Z][a-z]{2,})\s+(?=(?:AZ|CA|TX|NV|UT|CO|NM|FL|NY|WA|ID|MT|WY|NJ|GA|NC|SC|VA|IL|MI|MN|WI|MO|TN|KY|AL|MS|LA|AR|IA|KS|NE|SD|ND|AK|DC|PA|MA|CT|RI|NH|VT|MD|DE|WV|IN|OR)(?:\s+\d{5}\b|\s*[.!?,;]|\s*$))/g, function () {
+    var a = arguments, idx = a[a.length - 2], str = a[a.length - 1];
+    var city = (str.slice(0, idx).match(/[A-Z][a-z]+$/) || [''])[0];
+    if (/^(?:Lives|Live|Living|Born|Moved|Move|Moving|Work|Works|Working|Back|Down|Up|Out|Over)$/.test(city)) return null;
+    var st = str.slice(idx).trim().slice(0, 2);
+    if ((st === 'IN' || st === 'OR') && !/^\s+(?:IN|OR)(?:\s+\d{5}|\s*$)/.test(str.slice(idx))) return null;
+    return ', ';
+  }, 'Comma between city and state', 'Put a comma between the city and the state.');
+
   // Days, months, names that need capitals
-  rule(0, 'capital', new RegExp('(?<![\\w\'’@#/.])(' + Object.keys(DAYS).join('|') + ')(?![\\w\'’@.])', 'g'),
+  rule(0, 'capital', new RegExp('(?<![\\w\'’@#/.])(' + Object.keys(DAYS).join('|') + ')(?![\\w\'’@]|\\.\\w)', 'g'),
     function (m) { return DAYS[m] && DAYS[m] !== m ? DAYS[m] : null; }, 'Capital letter', 'Days, months, holidays and names start with a capital letter.');
 
   // Common misspellings
@@ -558,6 +655,24 @@
     });
     pr++;
 
+    // Fixes pulled from the daily word-list update (signed data only: from, to, optional prev/next word lists)
+    (opts.remote || []).forEach(function (c) {
+      if (!c || typeof c.from !== 'string' || typeof c.to !== 'string' || !/[A-Za-z]/.test(c.from) || c.from.length > 40 || c.to.length > 60) return;
+      var prevs = Array.isArray(c.prev) ? c.prev.map(function (w) { return String(w).toLowerCase(); }) : null;
+      var nexts = Array.isArray(c.next) ? c.next.map(function (w) { return String(w).toLowerCase(); }) : null;
+      var esc = c.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var re = new RegExp('(?<![\\w\'’])' + esc + '(?![\\w\'’])', 'gi');
+      var m;
+      while ((m = re.exec(text))) {
+        if (m[0].length === 0) { re.lastIndex++; continue; }
+        if (prevs) { var pm = text.slice(Math.max(0, m.index - 40), m.index).match(/([A-Za-z'’]+)\s+$/); if (!pm || prevs.indexOf(pm[1].toLowerCase().replace('’', "'")) < 0) continue; }
+        if (nexts) { var nm = text.slice(m.index + m[0].length, m.index + m[0].length + 40).match(/^\s+([A-Za-z'’]+)/); if (!nm || nexts.indexOf(nm[1].toLowerCase().replace('’', "'")) < 0) continue; }
+        var to = c.cat === 'dictation' ? c.to : matchCase(m[0], c.to);
+        if (to !== m[0]) cands.push({ start: m.index, end: m.index + m[0].length, from: m[0], to: to, cat: c.cat === 'dictation' ? 'dictation' : 'spelling', title: c.title ? String(c.title).slice(0, 40) : 'Fix', why: c.why ? String(c.why).slice(0, 120) : 'From the latest word-list update.', pr: pr });
+      }
+    });
+    pr++;
+
     R.forEach(function (r, idx) {
       if (r.tone > tone) return;
       r.re.lastIndex = 0;
@@ -571,6 +686,24 @@
         cands.push({ start: m.index, end: m.index + m[0].length, from: m[0], to: to, cat: r.cat, title: r.title, why: r.why, pr: pr + idx });
       }
     });
+
+    // Optional speller (the app passes one backed by its word list): words it does not know, with one clear fix
+    var speller = opts.speller === false ? null : typeof opts.speller === 'function' ? opts.speller
+      : (root.WWRSPELL && root.WWRSPELL.ready && root.WWRSPELL.ready() ? function (w) { return root.WWRSPELL.correct(w.toLowerCase()); } : null);
+    if (speller) {
+      var wre = /(?<![\w'’@#/.\-])[A-Za-z]{3,}(?![\w'’@/\-]|\.\w)/g, wm;
+      while ((wm = wre.exec(text))) {
+        var w = wm[0], lw = w.toLowerCase();
+        if (w !== lw && w !== w.charAt(0) + w.slice(1).toLowerCase()) continue; // CAPS and mixed: leave
+        if (w !== lw && !/(?:^|[.!?]["')\]]*\s+|\n\s*)$/.test(text.slice(0, wm.index))) continue; // a capital mid-sentence is likely a name
+        if (SHORTHAND.hasOwnProperty(lw) || CONTRACTIONS.hasOwnProperty(lw) || SPELLING.hasOwnProperty(lw) || PRO_WORDS.hasOwnProperty(lw) || DAYS.hasOwnProperty(lw)) continue; // the rules own these
+        var taken = cands.some(function (c) { return c.start < wm.index + w.length && c.end > wm.index; });
+        if (taken) continue;
+        var fix = null;
+        try { fix = speller(w); } catch (e) { fix = null; }
+        if (fix && fix !== w) cands.push({ start: wm.index, end: wm.index + w.length, from: w, to: matchCase(w, fix), cat: 'spelling', title: 'Spelling', why: 'Not a word we know. Tap to skip it if it is a name.', pr: 900 });
+      }
+    }
 
     // personal "always allow" list
     cands = cands.filter(function (c) { return !ignore[c.from.toLowerCase()]; });
@@ -646,7 +779,7 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.0.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.3.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
 
@@ -755,6 +888,8 @@
 
   var timer;
   inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 160); });
+  // the big dictionary loads after the page; check again once it is ready
+  window.addEventListener('load', function () { if (inp.value && window.WWRSPELL) run(); });
 
   // ---------- actions ----------
   function fixedText() { return last.fixed || inp.value; }

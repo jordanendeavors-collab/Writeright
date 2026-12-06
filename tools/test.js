@@ -18,7 +18,7 @@ const cases = [
   ["u r late again, ur boss called. pls call back", 1, "You are late again, your boss called. Please call back."],
   ["ur welcome", 1, "You're welcome"],
   ["idk if i can make it tmrw", 1, "I don't know if I can make it tomorrow."],
-  ["yeah im gonna be there, we gotta finish it!!!", 2, "Yes I'm going to be there, we have to finish it!"],
+  ["yeah im gonna be there, we gotta finish it!!!", 2, "Yes, I'm going to be there, we have to finish it!"],
   ["I definately recieved it", 0, "I definitely received it"],
   ["for all intensive purposes it works", 0, "For all intents and purposes it works"],
   ["he have to go. i been busy", 0, "He has to go. I've been busy"],

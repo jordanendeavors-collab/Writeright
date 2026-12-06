@@ -14,6 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="spell/spellwords.js" defer></script>
+<script src="spell/spell.js" defer></script>
 <script>
   (function () {
     var pref = 'light';
@@ -376,6 +378,8 @@
 
   var timer;
   inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 160); });
+  // the big dictionary loads after the page; check again once it is ready
+  window.addEventListener('load', function () { if (inp.value && window.WWRSPELL) run(); });
 
   // ---------- actions ----------
   function fixedText() { return last.fixed || inp.value; }
