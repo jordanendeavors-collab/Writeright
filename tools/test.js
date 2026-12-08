@@ -2,6 +2,11 @@ const path = require('path');
 const W = require(path.join(__dirname, 'engine.js'));
 const cases = [
   // [input, tone, expected]
+  ["The tech left early and they never called back.", 1, "The tech left early, and they never called back."],
+  ["I fixed the panel however it still beeps.", 1, "I fixed the panel; however, it still beeps."],
+  ["In fact we never got it.", 1, "In fact, we never got it."],
+  ["It missed a word and as you can tell it kept going.", 1, "It missed a word and, as you can tell, it kept going."],
+  ["We travel the world.", 1, "We travel the world."],
   ["your going to love it", 0, "You're going to love it"],
   ["i seen him yesterday and he dont care", 0, "I saw him yesterday and he doesn't care"],
   ["their going to the store", 0, "They're going to the store"],

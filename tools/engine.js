@@ -303,6 +303,14 @@
   rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:[Tt]hanks|[Tt]hank\s+you|[Hh]ey|[Hh]i|[Hh]ello|[Gg]ood\s+morning|[Gg]ood\s+night))\s+(?=[A-Z][a-z]+(?:\s*[.!?,]|\s*$))/g, ', ', 'Comma before a name', 'Put a comma before the name of the person you are talking to.');
   rule(1, 'comma', /(?<=(?:^|[.!?]\s+)[^.!?,;\n]*?[A-Za-z'’]+\s+[A-Za-z'’]+\s+(?!all\b|nothing\b|anything\b|not\b)[A-Za-z'’]+)\s+(?=(?:but|so)\s+(?:i|i'm|im|i'll|we|we're|you|you're|they|they're|he|he's|she|she's|it|it's|there|there's)\b(?![\w'’]))/gi, ', ', 'Comma before "but" or "so"', 'When "but" or "so" starts a new thought, put a comma before it.');
   var WEEKDAY = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday', MONTH = 'january|february|march|april|may|june|july|august|september|october|november|december';
+  // more openers that take a comma (Clean and Pro)
+  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:in\\s+fact|for\\s+example|for\\s+instance|on\\s+the\\s+other\\s+hand|as\\s+a\\s+result|after\\s+all|by\\s+the\\s+way|btw|of\\s+course|additionally|thankfully|ultimately|as\\s+always|either\\s+way|that\\s+said|in\\s+short|as\\s+(?:you|we)\\s+(?:know|can\\s+see|can\\s+tell|may\\s+know|discussed)|as\\s+i\\s+(?:said|mentioned)|as\\s+(?:discussed|mentioned|requested|promised)))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A lead-in like "in fact" or "by the way" gets a comma after it.');
+  // "however" in the middle joins two sentences: semicolon before, comma after
+  rule(1, 'comma', new RegExp("(?<=[A-Za-z'’])\\s+however\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), function (m) { return /^\s+H/.test(m) ? '; However, ' : '; however, '; }, 'However in the middle', 'When "however" joins two full thoughts, put a semicolon before it and a comma after.');
+  // "as you can tell" and friends tucked in the middle get a comma on each side
+  rule(1, 'comma', new RegExp("(?<![,;(]|\\bas\\s+[\\w'’]+|\\bas\\s+[\\w'’]+\\s+[\\w'’]+)\\s+(as\\s+(?:you|we|i|I)\\s+(?:can\\s+tell|can\\s+see|could\\s+tell|could\\s+see|know|may\\s+know|might\\s+know|already\\s+know|mentioned|said|asked|requested|discussed|noticed|saw))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'g'), function (m, g) { return ', ' + g.replace(/\bi\b/, 'I') + ', '; }, 'Commas around the aside', 'A side note like "as you can tell" gets a comma before and after it.');
+  // "and" joining two full thoughts: comma before it
+  rule(1, 'comma', /(?<=(?:^|[.!?]\s+)[^.!?,;\n]*?[A-Za-z'’]+\s+[A-Za-z'’]+\s+[A-Za-z'’]+\s+(?!between\b|with\b|and\b|or\b|both\b|me\b|you\b|him\b|her\b|us\b|them\b)[A-Za-z'’]+)\s+(?=and\s+(?:i'm|i'll|i've|we|we're|they|they're|he|he's|she|she's|it|it's|there's|that's)\s+[a-z'’]+\b)/gi, ', ', 'Comma before "and"', 'When "and" starts a new full thought, put a comma before it.');
   rule(0, 'comma', new RegExp('(?<=\\b(?:' + WEEKDAY + '))\\s+(?=(?:' + MONTH + ')\\s+\\d)', 'gi'), ', ', 'Comma in a date', 'Put a comma between the day of the week and the date.');
   rule(0, 'comma', new RegExp('(?<=\\b(?:' + MONTH + ')\\s+\\d{1,2}(?:st|nd|rd|th)?)\\s+(?=(?:19|20)\\d{2}\\b)', 'gi'), ', ', 'Comma in a date', 'Put a comma between the day and the year.');
   rule(0, 'comma', /(?<=(?<![\w'’])[A-Z][a-z]{2,})\s+(?=(?:AZ|CA|TX|NV|UT|CO|NM|FL|NY|WA|ID|MT|WY|NJ|GA|NC|SC|VA|IL|MI|MN|WI|MO|TN|KY|AL|MS|LA|AR|IA|KS|NE|SD|ND|AK|DC|PA|MA|CT|RI|NH|VT|MD|DE|WV|IN|OR)(?:\s+\d{5}\b|\s*[.!?,;]|\s*$))/g, function () {
@@ -356,6 +364,14 @@
     var youre = next && new RegExp('^(?:' + YOURE_NEXT + ')$', 'i').test(next);
     return youre ? "you're" : 'your';
   }, 'Spell it out', '"Ur" reads clearer spelled out.');
+
+  rule(0, 'spelling', /(?<![\w'’])world(?![\w'’])/gi, function (m) {
+    var a = arguments, at = a[a.length - 2], text = a[a.length - 1];
+    var near = text.slice(Math.max(0, at - 60), at) + ' ' + text.slice(at + m.length, at + m.length + 40);
+    if (/\b(?:the|whole|entire|real|third|new|old|this|cup|series|war|tour|class|wide|record|champion|map|famous)\s*$/i.test(text.slice(Math.max(0, at - 20), at))) return null;
+    if (!/\b(?:spell\w*|misspell\w*|typo\w*|typ(?:e|ed|ing)|wr(?:ite|ote|iting|itten)|letters?|dictionar\w*|sentences?|meaning|define[sd]?|definition|vocab\w*|autocorrect\w*|grammar|pronounc\w*)/i.test(near)) return null;
+    return m[0] === 'W' ? 'Word' : 'word';
+  }, 'Word vs. world', 'Looks like you meant "word."');
 
   var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
   var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
