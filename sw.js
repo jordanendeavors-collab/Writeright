@@ -1,5 +1,5 @@
 /* We Write Right service worker: works offline after the first visit. */
-var CACHE = 'wwr-v2.1.0';
+var CACHE = 'wwr-v2.1.1';
 var ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-192.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/spell/spellwords.js', '/spell/spell.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
