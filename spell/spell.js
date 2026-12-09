@@ -47,7 +47,13 @@ var WWRSPELL = (function () {
     init(); opts = opts || {};
     if (!w || w.length < 3 || w.length > 24 || /[^a-z']/.test(w) || known(w)) return null;
     if (opts.known && opts.known(w)) return null;
-    var key = w; if (!opts.boost && cache.has(key)) return cache.get(key);
+    var key = (opts.fast ? '~' : '') + w; if (!opts.boost && cache.has(key)) return cache.get(key);
+    if (/(.)\1\1/.test(w)) { // a held key: grammmmer, thankssss, pleeease -> squeeze the run to two letters, then to one
+      var two2 = w.replace(/(.)\1{2,}/g, '$1$1'), one1 = w.replace(/(.)\1{2,}/g, '$1');
+      var pick = known(two2) ? two2 : known(one1) ? one1 : (correct(two2, opts) || correct(one1, opts));
+      if (!opts.boost) cache.set(key, pick || null);
+      return pick || null;
+    }
     var best = {}, e1 = edits1(w, []), i, k, c, r;
     function take(c, cost) {
       if (c === w || !(cost < (best[c] || 9))) return;
