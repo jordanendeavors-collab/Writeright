@@ -272,7 +272,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* We Write Right grammar engine v2.5
+/* We Write Right grammar engine v2.5.1
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -701,6 +701,10 @@
   // "to right grammar" -> to the right grammar
   rule(0, 'grammar', /(?<=\bto\s)right(?=\s+(?:grammar|spelling|punctuation|answer|place|way|time|person|size|spot|word|words|one|amount)\b)/gi, function (m) { return (m.charAt(0) === 'R' ? 'The' : 'the') + ' right'; }, 'Missing word', 'Looks like "the" is missing: "the right."');
 
+  ruleFirst(0, 'word', /\b(?:right|write)\s+(?:in|it)\s+(correctly|properly)\s+(grammar|spelling|english|punctuation)\b/gi, function (m, a, b) { return (m.charAt(0) === m.charAt(0).toUpperCase() ? 'Write' : 'write') + ' it in ' + (a.toLowerCase() === 'correctly' ? 'correct' : 'proper') + ' ' + b; }, 'Write it in correct grammar', 'To put words down is "write," and it reads "in correct grammar."');
+  // "write it correctly grammar" -> write it in correct grammar
+  rule(0, 'grammar', /(?<!\bin\s)\b(correctly|properly)\s+(grammar|spelling|english|English|punctuation)\b/gi, function (m, a, b) { return 'in ' + (a.toLowerCase() === 'correctly' ? 'correct' : 'proper') + ' ' + b; }, 'Missing word', 'Say "in correct grammar."');
+
   var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
   var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
 
@@ -849,7 +853,7 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.5.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.5.1', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
 
