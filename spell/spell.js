@@ -77,7 +77,15 @@ var WWRSPELL = (function () {
     var out = null;
     if (scored.length && (scored.length === 1 || scored[0][1] - scored[1][1] >= M || (scored[0][1] >= scored[1][1] && scored[0][2] <= scored[1][2] - 0.5))) out = scored[0][0];
     if (out && w.length <= 3 && best[out] > 0.6) out = null; // short words: only a clear slip like teh or adn
-    if (out && w.length === 4 && best[out] > 0.9) out = null;
+    if (out && w.length === 4 && best[out] > 0.9 && !(best[out] <= 1.4 && RANK.get(out) <= 300 && scored[1] && scored[0][1] - scored[1][1] >= 0.9)) out = null; // wikk -> will: two next-door keys, a very common word, a clear winner
+    if (w.length >= 6 && (!out || best[out] >= 0.9)) { // two words run together: latertoday -> later today, pickedup -> picked up
+      var bestSplit = null, bestSum = 1e9;
+      for (i = 2; i <= w.length - 2; i++) {
+        var a = w.slice(0, i), b = w.slice(i), ra = RANK.get(a), rb = RANK.get(b);
+        if (ra && rb && ra <= 15000 && rb <= 15000 && (out ? ra <= 3000 && rb <= 3000 : true) && ra + rb < bestSum) { bestSum = ra + rb; bestSplit = a + ' ' + b; }
+      }
+      if (bestSplit) out = bestSplit;
+    }
     if (out && US[out]) out = US[out];
     if (!opts.boost) cache.set(key, out);
     return out;

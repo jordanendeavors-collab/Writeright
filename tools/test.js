@@ -2,6 +2,13 @@ const path = require('path');
 const W = require(path.join(__dirname, 'engine.js'));
 const cases = [
   // [input, tone, expected]
+  ["Testing updated app to seeing if it wikk right in correctly grammar.", 0, "Testing updated app to see if it wikk write it correctly grammar."],
+  ["Testing updated app to seeing if will rewrite me sentence to right grammar.", 0, "Testing updated app to see if it will rewrite my sentence to the right grammar."],
+  ["I'm looking forward to seeing if it works.", 0, "I'm looking forward to seeing if it works."],
+  ["I need to right this wrong.", 0, "I need to right this wrong."],
+  ["Send me money tomorrow.", 0, "Send me money tomorrow."],
+  ["I'll be right back.", 0, "I'll be right back."],
+  ["Can you right it down for me?", 0, "Can you write it down for me?"],
   ["The tech left early and they never called back.", 1, "The tech left early, and they never called back."],
   ["I fixed the panel however it still beeps.", 1, "I fixed the panel; however, it still beeps."],
   ["In fact we never got it.", 1, "In fact, we never got it."],
