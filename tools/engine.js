@@ -1,4 +1,4 @@
-/* We Write Right grammar engine v2.3
+/* We Write Right grammar engine v2.4
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -373,6 +373,47 @@
     return m[0] === 'W' ? 'Word' : 'word';
   }, 'Word vs. world', 'Looks like you meant "word."');
 
+  // ---------- 3.1: split contractions, missing "am", common verb slips ----------
+  // "that s" / "don t" / "we re": a space typed where the apostrophe goes
+  function joinUp(m, a, b) { return a + "'" + b; }
+  rule(0, 'apostrophe', /(?<![\w'’])(that|it|what|there|here|who|he|she|where|how|let|everyone|everything|nothing|something|someone|somebody|nobody|today|this|life|mom|dad)\s+(s)(?![\w'’])/gi, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+  rule(0, 'apostrophe', /(?<![\w'’])(don|doesn|didn|isn|aren|wasn|weren|hasn|haven|hadn|couldn|wouldn|shouldn|mustn|can|won|ain|needn)\s+(t)(?![\w'’])/gi, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+  rule(0, 'apostrophe', /(?<![\w'’])(I)\s+(m)(?![\w'’])/gi, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+  rule(0, 'apostrophe', /(?<![\w'’])(you|we|they|who|what)\s+(re)(?![\w'’])/gi, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+  rule(0, 'apostrophe', /(?<![\w'’])(I|you|we|they|who|would|could|should|might|must)\s+(ve)(?![\w'’])/gi, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+  rule(0, 'apostrophe', /(?<![\w'’])(I|you|we|they|he|she|it|that|there|who)\s+(ll)(?![\w'’])/gi, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+  rule(0, 'apostrophe', /(?<![\w'’])(I|you|we|they|he|she)\s+(d)(?![\w'’])/g, joinUp, 'Missing apostrophe', 'Looks like a space where the apostrophe goes.');
+
+  // "I sure she was" / "I glad" / "I going": the "am" got left out
+  function imOk(idx, text) { // not after a question word ("Am I going") or "you and I"
+    var head = text.slice(Math.max(0, idx - 30), idx);
+    return !/\b(?:am|was|were|did|do|does|can|could|would|should|will|shall|have|had|must|may|might|if|than)\s+$/i.test(head)
+      && !/\b(?:you|he|she|they|we|me|him|her|them|us)\s+(?:and|or)\s+$/i.test(head);
+  }
+  function im() { var a = arguments; return imOk(a[a.length - 2], a[a.length - 1]) ? "I'm" : null; }
+  var IM_ADJ = 'glad|happy|sorry|tired|ready|fine|afraid|excited|proud|grateful|thankful|busy|sick|bored|confused|lost|hungry|exhausted|good|okay|ok|interested|available|free|aware|scared|worried|nervous|upset|mad|angry|stuck|confident|positive|serious|kidding|joking|here|home|almost there|on my way|not sure|not going|so sorry';
+  rule(0, 'grammar', new RegExp("(?<![\\w'’])[Ii](?=\\s+(?:so|really|very|just|still|always|not|pretty|super|kind of|a little)?\\s*(?:" + IM_ADJ + ")(?![\\w'’]))", 'g'), im, 'I’m', 'Looks like "am" is missing: "I’m".');
+  rule(0, 'grammar', new RegExp("(?<![\\w'’])[Ii](?=\\s+sure(?:\\s+(?:she|he|they|it|you|we|that|the|this|there|everyone|everything|someone|nobody|about|of|glad)\\b|\\s*[.!?,]|\\s*$))", 'g'), im, 'I’m sure', 'Looks like "am" is missing: "I’m sure."');
+  rule(0, 'grammar', new RegExp("(?<![\\w'’])[Ii](?=\\s+(?!(?:bring|sing|ring|string|swing|sting|cling|fling|thing|king|wing|spring|evening|morning|nothing|something|anything|everything|ceiling|being)\\b)[a-z]{2,}ing\\b)", 'g'), im, 'I’m', 'Looks like "am" is missing: "I’m".');
+  rule(0, 'grammar', /(?<![\w'’])([Ii])\s+(has|is|are)(?![\w'’])/g, function (m, i, v) { return 'I ' + (v === 'has' ? 'have' : 'am'); }, 'Verb after I', '"I" takes "have" and "am."');
+
+  // "Thanks for you help" -> your
+  rule(0, 'grammar', /(?<=\bfor\s)you(?=\s+(?:help|time|support|patience|business|input|feedback|understanding|service|hard\s+work|kindness|call|email|message|reply|response|order|answer|advice|concern|cooperation|consideration|attention|interest|quick|prompt|generous|continued)\b)/gi, function (m) { return m === 'You' ? 'Your' : 'your'; }, 'Your vs. you', '"Thanks for your help" uses "your."');
+
+  // "he go to work" -> goes
+  var THIRD = { go: 'goes', 'do': 'does', try: 'tries', watch: 'watches', fix: 'fixes', miss: 'misses', wish: 'wishes', finish: 'finishes', teach: 'teaches', reach: 'reaches', push: 'pushes', cry: 'cries', carry: 'carries', worry: 'worries', reply: 'replies', apply: 'applies' };
+  rule(0, 'grammar', /(?<!\b(?:does|did|do|will|would|can|could|should|must|may|might|let|make|makes|made|help|helps|helped|watch|saw|see|hear|heard|to|not|n't|have|has|had|get|got|insist|insisted|suggest|suggested|that|lest)\s+)(?<![\w'’])(he|she)\s+(go|do|want|need|know|like|think|say|work|come|make|take|get|try|look|feel|seem|live|call|tell|give|use|run|keep|play|move|pay|leave|mean|bring|show|hear|send|ask|eat|love|hate|drive|talk|walk|sleep|watch|wait|stay|buy|sell|own|fix|miss|wish|finish|teach|reach|push|cry|carry|worry|reply|apply|install|answer|charge|text|email|start|stop|help|plan|hope|read|write|sit|stand|put|cut|set)(?=\s+(?:to|the|a|an|my|his|her|our|your|their|it|me|him|them|us|home|out|in|on|up|down|over|back|every|all|there|here|this|that|so|really|too|well|fast|slow|now|later|today|tomorrow)\b)/gi, function (m, p, v) { var lv = v.toLowerCase(); var f = THIRD[lv] || lv + 's'; return p + ' ' + f; }, 'Verb ending', 'With "he" or "she," the verb ends in s.');
+
+  // "lets meet" at the start -> let's
+  rule(0, 'apostrophe', /(?<=^|[.!?]\s+|,\s*|\b(?:so|ok|okay|well|now|alright|sure)\s+)lets(?=\s+(?:go|meet|do|see|get|talk|try|eat|start|keep|make|plan|hope|not|just|all|be|chat|catch|grab|call|figure|find|move|wait|head|focus|discuss|review|set|schedule|connect|touch|say|pray|roll|hang|play|watch|take|have|look|work)\b)/gi, function (m) { return m.charAt(0) === 'L' ? "Let's" : "let's"; }, 'Let’s', '"Let’s" (let us) has an apostrophe.');
+
+  // "and than I" -> then
+  rule(0, 'word', /(?<=\band\s)than\b|(?<=,\s)than(?=\s+(?:I|we|he|she|they|you)\b)/g, 'then', 'Then vs. than', 'For "next" or "after that," use "then."');
+
+  // Clean and Pro: "did good" -> did well, "less people" -> fewer
+  rule(1, 'word', /\bdid good(?=\s+(?:on|at|in|today|yesterday|tonight|this|last|with)\b|\s*[.!?,]|\s*$)/gi, 'did well', 'Well vs. good', 'How someone did something is "well."');
+  rule(1, 'word', /\bless(?=\s+(?:people|cars|calls|jobs|items|techs|technicians|customers|things|mistakes|errors|problems|issues|tickets|alarms|visits|accounts|days|steps|questions|options|words|employees|users|members|cameras|sensors|panels|homes|houses)\b)/gi, 'fewer', 'Fewer vs. less', 'Things you can count take "fewer."');
+
   var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
   var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
 
@@ -521,6 +562,6 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.3.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.4.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
