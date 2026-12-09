@@ -272,7 +272,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* We Write Right grammar engine v2.4
+/* We Write Right grammar engine v2.5
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -507,7 +507,7 @@
   rule(0, 'word', /(?<![\w'’])our(?=\s+(?:you|we|they|u)\b)/gi, function (m) { return /^O/.test(m) ? 'Are' : 'are'; }, 'Are vs. our', '"Are" is the verb. "Our" means it belongs to us.');
   rule(0, 'word', /(?<=(?<![\w'’])(?:me|you|us|them|him|her)\s+)two(?=\s*(?:[.!?,]|$))/gi, 'too', 'Too vs. two', '"Too" means "also."');
   rule(0, 'word', /(?<![\w'’])(?<!\b(?:thanks|thank|due|according|close|next|similar|compared|go|went|talk|talked|spoke|speak|listen|listened|send|sent|give|gave|belong|belongs|refer|refers|apply|applies|mean|means|matter|matters|happen|happened|happens|tell|told|show|showed|known|open|available|welcome|introduce|introduced|sell|sold|reach|reached|explain|explained|related|relevant|important|useful|addressed|attention|access|exposure)\s+)(?<!\b[A-Za-z]+(?:ing|ed)\s+)to(?=\s+(?:much|many)\b)/gi, function (m) { return /^T/.test(m) ? 'Too' : 'too'; }, 'Too vs. to', '"Too much" and "too many" use "too."');
-  rule(0, 'word', /(?<=(?<![\w'’])(?:to|gonna|wanna|will|can|please|i'll|I'll|ill|could|should|gotta)\s+)right(?=\s+(?:a|an|it|this|that|me|you|him|her|them|up|back|down)\b)(?!\s+(?:back|down|up)\s+(?:here|there|now)\b)/g, 'write', 'Write vs. right', '"Write" is putting words down. "Right" means correct or a direction.');
+  rule(0, 'word', /(?<=(?<![\w'’])(?:to|gonna|wanna|will|can|please|i'll|I'll|ill|could|should|gotta)\s+)right(?=\s+(?:a|an|it|this|that|me|you|him|her|them|up|back|down)\b)(?!\s+(?:back|down|up)\s+(?:here|there|now)\b)(?!\s+(?:a|the|this|that|these|those|all)\s+wrongs?\b)(?!\s+(?:it|this|that)\s+(?:now|away)\b)/g, 'write', 'Write vs. right', '"Write" is putting words down. "Right" means correct or a direction.');
   rule(0, 'word', /(?<=(?<![\w'’])(?:be|been|get|got|go|going|over|out|up|stay|stayed|right|in|from)\s+)their(?=\s*(?:[.!?,]|$)|\s+(?:at|in|by|soon|around|tomorrow|today|tonight|now|early|late|for|before|after|on|until|till|first|yet|already|by|with)\b)/gi, function (m) { return /^T/.test(m) ? 'There' : 'there'; }, 'There vs. their', '"There" is a place. "Their" means it belongs to them.');
   rule(0, 'word', /(?<=(?:^|[.!?,;]\s*))were(?=\s+(?:all|going|gonna|good|ready|done|here|almost|still|just|heading|running|on\s+(?:it|our|the|my|our)|out\s+of|not\s+(?:going|gonna|sure|ready|done))\b)(?![^.!?\n]*\?)/gi, function (m) { return /^W/.test(m) ? "We're" : "we're"; }, "We're vs. were", '"We\'re" means "we are."');
   rule(0, 'phrase', /(?<![\w'’])weather\s+or\s+not\b/gi, function (m) { return m.replace(/eather/i, function (x) { return x[0] === 'E' ? 'Hether' : 'hether'; }); }, 'Whether vs. weather', '"Whether" is for choices. "Weather" is rain and sun.');
@@ -688,6 +688,19 @@
   rule(1, 'word', /\bdid good(?=\s+(?:on|at|in|today|yesterday|tonight|this|last|with)\b|\s*[.!?,]|\s*$)/gi, 'did well', 'Well vs. good', 'How someone did something is "well."');
   rule(1, 'word', /\bless(?=\s+(?:people|cars|calls|jobs|items|techs|technicians|customers|things|mistakes|errors|problems|issues|tickets|alarms|visits|accounts|days|steps|questions|options|words|employees|users|members|cameras|sensors|panels|homes|houses)\b)/gi, 'fewer', 'Fewer vs. less', 'Things you can count take "fewer."');
 
+  // 2.5: dictation and quick-typing slips
+  // "to seeing if" -> to see if (not "looking forward to seeing", "used to seeing")
+  rule(0, 'grammar', /(?<!\b(?:forward|used|close|addition|key|committed|dedicated|look|looks|looking|open|object|objected|admit|admitted|resort)\s+to\s)(?<=\bto\s)(seeing|checking|finding|testing|making|getting|figuring)(?=\s+(?:if|whether|what|how|out)\b)/gi, function (m) { return { seeing: 'see', checking: 'check', finding: 'find', testing: 'test', making: 'make', getting: 'get', figuring: 'figure' }[m.toLowerCase()]; }, 'Verb after "to"', 'After "to," use the plain verb: "to see."');
+  // "if will work" -> if it will
+  rule(0, 'grammar', /(?<=\bif\s)will(?=\s+(?:work|be|help|fix|rewrite|write|show|go|do|make|take|run|load|change|happen|catch|still|ever|actually|really|even)\b)/gi, function (m) { return (m.charAt(0) === 'W' ? 'It' : 'it') + ' will'; }, 'Missing word', 'Looks like "it" is missing: "if it will."');
+  // "rewrite me sentence" -> my sentence (not "send me money", "give me time")
+  rule(0, 'grammar', /(?<!\b(?:give|gave|send|sent|show|showed|tell|told|bring|brought|get|got|buy|bought|text|call|email|pass|hand|lend|teach|cost|owe|owes|make|made|let|leave|left|save|find|found|pay|paid|offer|ask|asked|wish|call|called)\s+)(?<![\w'’])me(?=\s+(?:sentence|sentences|phone|car|truck|house|wife|husband|son|daughter|kids|dad|mom|brother|sister|keys|job|text|texts|message|messages|email|emails|name|number|account|app|stuff|friend|friends|boss|team|computer|laptop|dog|family|bag|wallet|grammar|spelling|writing|words|work|password|address)\b)/gi, 'my', 'My vs. me', 'For something that belongs to you, use "my."');
+  // "right it down", "right in correctly" -> write it
+  rule(0, 'word', /\bright\s+(?:in|it)(?=\s+(?:correctly|properly|right|wrong|down|out|up|again|for\s+me|better)\b)/gi, function (m) { return (m.charAt(0) === 'R' ? 'Write' : 'write') + ' it'; }, 'Write vs. right', 'To put words down is "write."');
+  rule(0, 'word', /(?<=\b(?:will|can|could|would|should|must|gonna|to|I'll|we'll|you'll|it'll|please|pls)\s+)right(?=\s+(?:a|an|the|you|me|him|her|them|this|that|my|your|our|his|their|it)\s+(?:letter|email|note|review|book|story|report|paper|essay|check|text|message|sentence|song|reply|response|post|list|card|quote|proposal|bio|caption)s?\b|\s+(?:back\s+to|to\s+(?:you|me|him|her|them|us))\b)/gi, function (m) { return m.charAt(0) === 'R' ? 'Write' : 'write'; }, 'Write vs. right', 'To put words down is "write."');
+  // "to right grammar" -> to the right grammar
+  rule(0, 'grammar', /(?<=\bto\s)right(?=\s+(?:grammar|spelling|punctuation|answer|place|way|time|person|size|spot|word|words|one|amount)\b)/gi, function (m) { return (m.charAt(0) === 'R' ? 'The' : 'the') + ' right'; }, 'Missing word', 'Looks like "the" is missing: "the right."');
+
   var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
   var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
 
@@ -836,7 +849,7 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.4.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.5.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
 
