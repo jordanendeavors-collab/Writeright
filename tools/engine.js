@@ -431,6 +431,7 @@
   // "write it correctly grammar" -> write it in correct grammar
   rule(0, 'grammar', /(?<!\bin\s)\b(correctly|properly)\s+(grammar|spelling|english|English|punctuation)\b/gi, function (m, a, b) { return 'in ' + (a.toLowerCase() === 'correctly' ? 'correct' : 'proper') + ' ' + b; }, 'Missing word', 'Say "in correct grammar."');
 
+  rule(0, 'grammar', /\b(work(?:s|ed|ing)?|run(?:s|ning)?|function(?:s|ing)?)\s+prop\b(?!\s+(?:up|open|it|them|the|a|an|this|that)\b)/gi, function (m, v) { return v + ' properly'; }, 'Word cut off', '"prop" here reads as "properly."');
   var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
   var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
 
@@ -495,13 +496,14 @@
       while ((wm = wre.exec(text))) {
         var w = wm[0], lw = w.toLowerCase();
         if (w !== lw && w !== w.charAt(0) + w.slice(1).toLowerCase()) continue; // CAPS and mixed: leave
-        if (w !== lw && !/(?:^|[.!?]["')\]]*\s+|\n\s*)$/.test(text.slice(0, wm.index))) continue; // a capital mid-sentence is likely a name
+        if (w !== lw && !/(.)\1\1/i.test(w) && !/(?:^|[.!?]["')\]]*\s+|\n\s*)$/.test(text.slice(0, wm.index))) continue; // a capital mid-sentence is likely a name, unless a key was held (Grammmmar)
         if (SHORTHAND.hasOwnProperty(lw) || CONTRACTIONS.hasOwnProperty(lw) || SPELLING.hasOwnProperty(lw) || PRO_WORDS.hasOwnProperty(lw) || DAYS.hasOwnProperty(lw)) continue; // the rules own these
         var taken = cands.some(function (c) { return c.start < wm.index + w.length && c.end > wm.index; });
         if (taken) continue;
         var fix = null;
         try { fix = speller(w); } catch (e) { fix = null; }
-        if (fix && fix !== w) cands.push({ start: wm.index, end: wm.index + w.length, from: w, to: matchCase(w, fix), cat: 'spelling', title: 'Spelling', why: 'Not a word we know. Tap to skip it if it is a name.', pr: 900 });
+        var midCap = w !== lw && !/(?:^|[.!?]["')\]]*\s+|\n\s*)$/.test(text.slice(0, wm.index)); // only a held key gets here
+        if (fix && fix !== w) cands.push({ start: wm.index, end: wm.index + w.length, from: w, to: midCap ? fix : matchCase(w, fix), cat: 'spelling', title: 'Spelling', why: 'Not a word we know. Tap to skip it if it is a name.', pr: 900 });
       }
     }
 
@@ -579,6 +581,6 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.5.1', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.5.2', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);

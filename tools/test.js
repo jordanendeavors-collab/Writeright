@@ -7,6 +7,8 @@ const cases = [
   ["I'm looking forward to seeing if it works.", 0, "I'm looking forward to seeing if it works."],
   ["I need to right this wrong.", 0, "I need to right this wrong."],
   ["Please use proper grammar.", 0, "Please use proper grammar."],
+  ["Testing whether or not it is working prop as well as punctuation", 0, "Testing whether or not it is working properly as well as punctuation"],
+  ["The crew was working prop up the mast.", 0, "The crew was working prop up the mast."],
   ["It writes correctly grammar every time.", 0, "It writes in correct grammar every time."],
   ["Send me money tomorrow.", 0, "Send me money tomorrow."],
   ["I'll be right back.", 0, "I'll be right back."],
