@@ -1,4 +1,4 @@
-// Grammar regression check: every slip fixed on Dec 9 (1.0.18-1.0.21), run with the speller loaded like the app.
+// Grammar regression check: every slip fixed on Dec 9 (1.0.18-1.0.21) and Dec 15 (1.0.36), run with the speller loaded like the app.
 // Usage: node tools/regress.js            (repo engine)
 //        node tools/regress.js <assetsDir> (engine inlined in an APK's box.html and kb.html)
 const vm = require("vm"), fs = require("fs"), path = require("path");
@@ -17,6 +17,41 @@ const CASES = [
   ["It fixes my puncitation now.", "It fixes my punctuation now."],
   ["I think thisis working better.", "I think this is working better."],
   ["Your going to love it.", "You're going to love it."],
+  // Dec 15 (1.0.36): missing punctuation and commas
+  ["Hey Wayne how are you doing I wanted to ask about the job tomorrow", "Hey Wayne, how are you doing? I wanted to ask about the job tomorrow."],
+  ["Hi Wayne\nCan you send me the report by Friday\nThanks\nRonda", "Hi Wayne,\nCan you send me the report by Friday?\nThanks,\nRonda"],
+  ["When I got home I called her", "When I got home, I called her."],
+  ["If you need help I can come over after work", "If you need help, I can come over after work."],
+  ["When you get a chance call me", "When you get a chance, call me."],
+  ["Before you leave the site make sure the panel is armed", "Before you leave the site, make sure the panel is armed."],
+  ["Yes that works for me", "Yes, that works for me."],
+  ["No the door was locked", "No, the door was locked."],
+  ["Sure go ahead and send it", "Sure, go ahead and send it."],
+  ["Sounds good I'll be there at 9", "Sounds good, I'll be there at 9."],
+  ["I tried but the door was locked", "I tried, but the door was locked."],
+  ["Thanks Wayne for all the help", "Thanks, Wayne, for all the help."],
+  ["See you tomorrow Wayne", "See you tomorrow, Wayne."],
+  ["I love you Mom", "I love you, Mom."],
+  ["Did you get my text. I sent it this morning.", "Did you get my text? I sent it this morning."],
+  ["Hope you're doing well I wanted to follow up on the quote", "Hope you're doing well. I wanted to follow up on the quote."],
+  ["How was your weekend we went to the lake", "How was your weekend? We went to the lake."],
+  ["Why not just call them", "Why not just call them?"],
+  ["You're coming tonight right", "You're coming tonight right?"],
+  ["The meeting is on Tuesday December 16 2026 in Gilbert AZ", "The meeting is on Tuesday, December 16, 2026, in Gilbert, AZ."],
+  ["Got there at 8. Customer wasn't home so I left a door tag. Will go back tomorrow", "Got there at 8. Customer wasn't home, so I left a door tag. Will go back tomorrow."],
+  ["After all that we still lost.", null],
+  ["Hi Wayne, how are you?", null],
+  ["What I mean is that we need more techs.", null],
+  ["I know when you get home you will be tired.", null],
+  ["She said that if it rains we cancel.", null],
+  ["The door was open but nobody was home.", null],
+  ["All but one of the zones passed.", null],
+  ["Hi there is a problem with the panel.", null],
+  ["Have a good day.", null],
+  ["Do the dishes.", null],
+  ["So I guess we wait.", null],
+  ["What a day.", null],
+  ["I told Wayne about it.", null],
   // must stay as typed
   ["The crew was working prop up the mast.", null],
   ["I sure hope it works.", null],

@@ -272,7 +272,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* We Write Right grammar engine v2.5.1
+/* We Write Right grammar engine v2.6.0
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -574,11 +574,15 @@
   rule(0, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:however|actually|honestly|unfortunately|luckily|basically|meanwhile|otherwise|therefore|besides|finally|hopefully|lastly|overall|seriously|fortunately|obviously|apparently|sadly|personally|instead))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A word like "however" or "honestly" at the start gets a comma after it.');
   rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:also|plus|anyway|anyways))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A word like "anyway" at the start gets a comma after it.');
   rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:yes|no|yeah|yep|nope|well|oh|ok|okay|sure|hey|hi|hello|sorry))\s+(?=(?:i|i'm|im|i'll|ill|i've|ive|we|you|they|he|she|it|it's|that's|thats|we're|you're|they're|let's|lets|thanks|thank|sounds|please)\b(?![\w'’]))/gi, ', ', 'Comma after yes or no', 'Put a comma after "yes," "no," "well" or "hey" when a sentence follows.');
-  rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:[Tt]hanks|[Tt]hank\s+you|[Hh]ey|[Hh]i|[Hh]ello|[Gg]ood\s+morning|[Gg]ood\s+night))\s+(?=[A-Z][a-z]+(?:\s*[.!?,]|\s*$))/g, ', ', 'Comma before a name', 'Put a comma before the name of the person you are talking to.');
+  rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:[Tt]hanks|[Tt]hank\s+you|[Hh]ey|[Hh]i|[Hh]ello|[Gg]ood\s+morning|[Gg]ood\s+night))\s+(?=[A-Z][a-z]+(?:\s*[.!?,]|\s*$))/g, function () {
+    var a = arguments, m = a[0], idx = a[a.length - 2], str = a[a.length - 1];
+    if (/^\s*,/.test(str.slice(idx + m.length).replace(/^[A-Z][a-z]+/, '')) && !/thank/i.test(str.slice(Math.max(0, idx - 9), idx))) return null; // "Hi Wayne," is already right
+    return ', ';
+  }, 'Comma before a name', 'Put a comma before the name of the person you are talking to.');
   rule(1, 'comma', /(?<=(?:^|[.!?]\s+)[^.!?,;\n]*?[A-Za-z'’]+\s+[A-Za-z'’]+\s+(?!all\b|nothing\b|anything\b|not\b)[A-Za-z'’]+)\s+(?=(?:but|so)\s+(?:i|i'm|im|i'll|we|we're|you|you're|they|they're|he|he's|she|she's|it|it's|there|there's)\b(?![\w'’]))/gi, ', ', 'Comma before "but" or "so"', 'When "but" or "so" starts a new thought, put a comma before it.');
   var WEEKDAY = 'monday|tuesday|wednesday|thursday|friday|saturday|sunday', MONTH = 'january|february|march|april|may|june|july|august|september|october|november|december';
   // more openers that take a comma (Clean and Pro)
-  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:in\\s+fact|for\\s+example|for\\s+instance|on\\s+the\\s+other\\s+hand|as\\s+a\\s+result|after\\s+all|by\\s+the\\s+way|btw|of\\s+course|additionally|thankfully|ultimately|as\\s+always|either\\s+way|that\\s+said|in\\s+short|as\\s+(?:you|we)\\s+(?:know|can\\s+see|can\\s+tell|may\\s+know|discussed)|as\\s+i\\s+(?:said|mentioned)|as\\s+(?:discussed|mentioned|requested|promised)))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A lead-in like "in fact" or "by the way" gets a comma after it.');
+  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:in\\s+fact|for\\s+example|for\\s+instance|on\\s+the\\s+other\\s+hand|as\\s+a\\s+result|after\\s+all(?!\\s+(?:that|this|those|these|the|my|your|our|his|her|their)(?![\\w'’]))|by\\s+the\\s+way|btw|of\\s+course|additionally|thankfully|ultimately|as\\s+always|either\\s+way|that\\s+said|in\\s+short|as\\s+(?:you|we)\\s+(?:know|can\\s+see|can\\s+tell|may\\s+know|discussed)|as\\s+i\\s+(?:said|mentioned)|as\\s+(?:discussed|mentioned|requested|promised)))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), ', ', 'Comma after the opener', 'A lead-in like "in fact" or "by the way" gets a comma after it.');
   // "however" in the middle joins two sentences: semicolon before, comma after
   rule(1, 'comma', new RegExp("(?<=[A-Za-z'’])\\s+however\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), function (m) { return /^\s+H/.test(m) ? '; However, ' : '; however, '; }, 'However in the middle', 'When "however" joins two full thoughts, put a semicolon before it and a comma after.');
   // "as you can tell" and friends tucked in the middle get a comma on each side
@@ -595,6 +599,84 @@
     if ((st === 'IN' || st === 'OR') && !/^\s+(?:IN|OR)(?:\s+\d{5}|\s*$)/.test(str.slice(idx))) return null;
     return ', ';
   }, 'Comma between city and state', 'Put a comma between the city and the state.');
+
+  // ---------- 2.6: more punctuation and commas ----------
+  var NOT_NAME = 'I|How|What|When|Where|Why|Who|Which|Can|Could|Would|Will|Are|Is|Am|Do|Did|Does|Have|Has|Just|Hope|Thanks|Thank|So|Good|We|You|Please|Quick|Long|The|My|Our|It|This|That|Happy|Merry|Let|Hey|Hi|Hello|Yes|No|Ok|Okay|Sorry|Also|Again|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|Today|Tomorrow|Tonight|Everyone|Everybody|All|There|Here|Well|Oh|Now|Then|Sir|Ma';
+  var NAME = "(?!(?:" + NOT_NAME + ")(?![\\w'’]))[A-Z][a-z'’]+";
+  var GROUP = "(?:team|all|everyone|everybody|guys|folks|y'all|yall|there(?!\\s+(?:is|are|was|were|will|has|have|had|might|may|must|should|could)\\b))";
+  var GREET = '(?:[Hh]i|[Hh]ey|[Hh]ello|[Dd]ear|[Gg]ood\\s+(?:morning|afternoon|evening)|[Mm]orning)';
+  function upAt(str, i) { var ch = str.charAt(i); return ch >= 'A' && ch <= 'Z'; }
+  // "Hi Wayne" on its own line (email or text greeting): comma after the name
+  rule(0, 'comma', new RegExp("(?<=(?:^|\\n)[ \\t]*" + GREET + "\\s+)(?:" + NAME + "(?:\\s+" + NAME + ")?|" + GROUP + ")(?=[ \\t]*\\n)", 'g'), function (m) { return m + ','; }, 'Comma after the greeting', 'Put a comma after the name in a greeting: "Hi Wayne,"');
+  // "Hey Wayne how are you": comma after the name when the sentence keeps going
+  rule(0, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+|\\n)[ \\t]*" + GREET + "[ \\t]+(?:" + NAME + "|" + GROUP + "))[ \\t]+(?=(?:[a-z]|I\\b|I['’]|How\\b|What\\b|When\\b|Where\\b|Why\\b|Can\\b|Could\\b|Would\\b|Will\\b|Are\\b|Is\\b|Do\\b|Did\\b|Just\\b|Hope\\b|Thanks\\b|Thank\\b|Quick\\b|Long\\b|We\\b|So\\b|Please\\b|Good\\b|Happy\\b|Hope\\b))", 'g'), ', ', 'Comma after the name', 'When you greet someone by name, put a comma after the name.');
+  // "Thanks Wayne for the help": commas around the name
+  rule(0, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+|\\n)[ \\t]*(?:[Tt]hanks|[Tt]hank\\s+you))\\s+(" + NAME + ")\\s+(?=(?:for|so|again|very|a\\s+lot|i|we|that|this|it|both|guys)\\b(?![\\w'’]))", 'g'), function (m, name) { return ', ' + name + ', '; }, 'Commas around the name', 'Put commas around the name of the person you are talking to.');
+  // "See you tomorrow Wayne": comma before the name at the end
+  rule(0, 'comma', /(?<=\b(?:see\s+you(?:\s+(?:later|soon|tomorrow|tonight|then|there|guys))?|talk\s+(?:to\s+you\s+)?(?:later|soon|tomorrow)|love\s+you|miss\s+you|bye|goodbye|good\s?night|congrats|congratulations|happy\s+birthday|merry\s+christmas|happy\s+holidays|happy\s+new\s+year|you\s+too|me\s+too|got\s+it|sounds\s+good|will\s+do|no\s+problem|of\s+course|good\s+job|great\s+job|nice\s+work|good\s+work|great\s+work|thanks\s+again|thank\s+you\s+again|take\s+care|drive\s+safe|be\s+safe|welcome\s+back|good\s+luck|well\s+done|thank\s+you\s+so\s+much|thanks\s+so\s+much))\s+(?=[A-Za-z][a-z'’]+\s*(?:[.!?]|$))/gi, function () {
+    var a = arguments, m = a[0], idx = a[a.length - 2], str = a[a.length - 1];
+    var name = (str.slice(idx + m.length).match(/^[A-Za-z][a-z'’]+/) || [''])[0];
+    if (!upAt(str, idx + m.length) || new RegExp('^(?:' + NOT_NAME + ')$').test(name)) return null;
+    return ', ';
+  }, 'Comma before the name', 'Put a comma before the name of the person you are talking to.');
+  // "Yes that works", "No the door was locked", "Sure go ahead"
+  rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:yes|yeah|yep|yup|no|nope|nah|sure|ok|okay|alright))\s+(?=(?:the|that|this|it'll|we'll|you'll|they'll|he'll|she'll|i'd|we'd|you'd|we've|you've|they've|i've|sir|ma'am|maam|go|do|don't|dont|just|but|my|your|our|his|her|their|send|call|text|let|tomorrow|today|tonight|there|that's)\b(?![\w'’]))/gi, ', ', 'Comma after yes or no', 'Put a comma after "yes," "no," "sure" or "okay" when more of the sentence follows.');
+  // "So I went", "Well the door", "Oh I see"
+  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+)(?:well|oh|alright|all\\s+right))\\s+(?=" + SUBJ_START + "\\b(?![\\w'’]))", 'gi'), function () {
+    var a = arguments, m = a[0], idx = a[a.length - 2], str = a[a.length - 1];
+    if (/^so\s*$/i.test(str.slice(Math.max(0, idx - 2), idx)) && /^\s+that\b(?![\w'’])/i.test(str.slice(idx))) return null; // "So that we can" keeps going
+    return ', ';
+  }, 'Comma after the opener', 'A word like "so" or "well" at the start gets a comma after it.');
+  // "Sounds good I'll be there" -> "Sounds good, I'll be there"
+  rule(1, 'comma', /(?<=(?:^|[.!?]\s+|\n)[ \t]*(?:sounds\s+good|no\s+worries|no\s+problem|got\s+it|will\s+do|perfect|great|awesome|cool|thanks|thank\s+you|of\s+course|for\s+sure|absolutely|definitely|gotcha|understood|roger|good\s+call|makes\s+sense|all\s+good|no\s+rush))[ \t]+(?=(?:i|i'm|im|i'll|ill|i've|i'd|we|we'll|we're|we've|we'd|you|you're|you'll|they|they'll|they're|he|she|he'll|she'll|it's|let's|see\s+you|talk\s+to\s+you|talk\s+soon)(?![\w'’]))/gi, ', ', 'Comma after the opener', 'A short reply like "Sounds good" gets a comma before the rest of the sentence.');
+  // "I tried but the door was locked": comma before "but" joining two thoughts
+  rule(1, 'comma', /(?<=(?:^|[.!?]\s+)[^.!?,;\n]*?[A-Za-z'’]+\s+(?!all\b|nothing\b|anything\b|not\b|everything\b|everyone\b|last\b|anyone\b|none\b|no\b|one\b)[A-Za-z'’]+)\s+(?=but\s+(?:the|that|this|these|those|my|your|our|his|her|their|we've|i've|you've|they've|you'll|we'll|they'll|he'll|she'll|i'd|it'll|nothing|everything|now|then|when|if|i|i'm|im|i'll|we|we're|you|you're|they|they're|he|he's|she|she's|it|it's|there|there's|that's|thats)\b(?![\w'’]))/gi, function () {
+    var a = arguments, idx = a[a.length - 2], str = a[a.length - 1];
+    var s0 = Math.max(str.lastIndexOf('.', idx), str.lastIndexOf('!', idx), str.lastIndexOf('?', idx), str.lastIndexOf('\n', idx)) + 1;
+    if (/\bnot\s+only\b/i.test(str.slice(s0, idx))) return null;
+    return ', ';
+  }, 'Comma before "but"', 'When "but" starts a new thought, put a comma before it.');
+  // Lead-in clause: "When I got home, I called her." "If you need help, call me."
+  var CLAUSE_OPEN = "(?:when|whenever|if|after|before|once|since|while|although|though|even\\s+though|until|unless|as\\s+soon\\s+as|now\\s+that)";
+  var CLAUSE_BLOCK = /^(?:said|say|says|think|thought|know|knew|guess|hope|believe|feel|felt|mean|meant|wish|bet|promise|promised|told|tell|that|sure|realize|realized|forgot|forget|remember|heard|hear|noticed|notice|saw|see|so|and|or|but|than|as|what|where|when|how|why|if|whether|because|cause|cuz|until|unless|since|while|before|after|once|wonder|understand|figured|decided|show|shows|showed|means|find|found|glad|sorry|afraid|worried|like|whom|who|which|whatever|whenever|wherever|whoever|to|will|would|can|could|should|must|might|may|shall|can't|cannot|won't|wouldn't|couldn't|shouldn't|don't|didn't|doesn't|not|also|just|really|please|then|never|always|still|even|only|actually|probably|definitely|maybe|i|you|we|they|he|she|the|a|an|my|your|our|his|her|their|this|these|those|every|each|no|any|some|is|are|was|were|be|been|being|am|do|does|did|let|make|have|has|had|get|got)$/i;
+  var clauseSeen = {};
+  function clauseComma() {
+    var a = arguments, m = a[0], idx = a[a.length - 2], str = a[a.length - 1];
+    var s0 = Math.max(str.lastIndexOf('.', idx - 1), str.lastIndexOf('!', idx - 1), str.lastIndexOf('?', idx - 1), str.lastIndexOf('\n', idx - 1)) + 1;
+    if (clauseSeen[s0]) return null;
+    var head = str.slice(s0, idx).trim();
+    var open = head.match(new RegExp('^' + CLAUSE_OPEN + '\\s+', 'i'));
+    if (!open) return null;
+    var words = head.slice(open[0].length).split(/\s+/).filter(Boolean);
+    if (words.length < 2 || words.length > 12) return null;
+    if (CLAUSE_BLOCK.test(words[words.length - 1].replace(/[’]/g, "'"))) return null;
+    var rest = str.slice(idx + m.length);
+    var re1 = rest.split(/[.!?\n]/)[0].replace(/^\S+/, '');
+    if (/\b(?:i|we|they|he|she|you|it)(?:\s+(?:will|would|can|could|should|might|won't|is|was|are|were|had|have)|['’](?:ll|d|re|s))(?![\w'’])/i.test(re1)) return null; // two ways to read it: leave it
+    clauseSeen[s0] = 1;
+    return ', ';
+  }
+  var SUBJ2 = "(?:I|i|we|they|he|she|I'm|i'm|I'll|i'll|we'll|you'll|they'll|he'll|she'll|it'll|we're|you're|they're|it's|there's|that's|I've|i've|we've|you've|they've|I'd|i'd|we'd|you'd|they'd|let's|then|I’m|I’ll|we’ll|you’ll|they’ll|it’ll|we’re|you’re|they’re|it’s|there’s|that’s|I’ve|we’ve|you’ve)";
+  var IMPER = '(?:make|call|let|please|text|send|check|give|tell|bring|grab|lock|turn|set|take|go|come|don\'t|dont|do|be|remember|try|stop|leave|keep|put|pick|shoot|email|reach|drop|swing|stay|use|ask|wait|hit|reply|look|see|meet|start|unplug|plug|reset|press|hold|open|close)';
+  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+|\\n)[ \\t]*" + CLAUSE_OPEN + "\\s+[^.!?,;:\\n]*?[A-Za-z0-9'’]+)\\s+(?=" + SUBJ2 + "(?![\\w'’]))", 'gi'), clauseComma, 'Comma after the lead-in', 'A lead-in like "When I got home" or "If you need help" gets a comma before the main part.');
+  rule(1, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+|\\n)[ \\t]*" + CLAUSE_OPEN + "\\s+[^.!?,;:\\n]*?[A-Za-z0-9'’]+)\\s+(?=" + IMPER + "\\b(?![\\w'’]))", 'gi'), clauseComma, 'Comma after the lead-in', 'A lead-in like "When I got home" or "If you need help" gets a comma before the main part.');
+  // set phrases at the start: "When you get a chance, call me."
+  rule(1, 'comma', /(?<=(?:^|[.!?]\s+|\n)[ \t]*(?:when\s+you\s+get\s+a\s+chance|if\s+you\s+get\s+a\s+chance|when\s+you\s+can|if\s+you\s+can|if\s+possible|if\s+you\s+have\s+time|when\s+you\s+have\s+time|when\s+you\s+get\s+this|whenever\s+you\s+can|if\s+needed|if\s+so|if\s+not|by\s+the\s+way|just\s+so\s+you\s+know|either\s+way|in\s+the\s+meantime|for\s+now|to\s+be\s+honest|in\s+any\s+case|on\s+my\s+way\s+home|first\s+of\s+all|other\s+than\s+that|that\s+being\s+said|as\s+of\s+now|as\s+of\s+today|right\s+now|this\s+morning|last\s+night|this\s+weekend|next\s+week))\s+(?=[a-z]|I\b)/gi, function () {
+    var a = arguments, m = a[0], idx = a[a.length - 2], str = a[a.length - 1];
+    var lead = str.slice(0, idx).match(/(\S+\s+\S+)$/) || [''];
+    var nxt = (str.slice(idx + m.length).match(/^[A-Za-z'’]+/) || [''])[0].toLowerCase();
+    if (/^(?:right\s+now|this\s+morning|last\s+night|this\s+weekend|next\s+week|for\s+now)$/i.test(lead[0].trim()) && !/^(?:i|i'm|i'll|i've|we|we're|we'll|you|you're|they|they're|he|she|it|it's|there|the|my|our|let's|everything|nothing)$/.test(nxt)) return null;
+    if (/^(?:and|or|but|to|then|that|is|was|will|would|works|work|sounds)$/.test(nxt)) return null;
+    return ', ';
+  }, 'Comma after the lead-in', 'A lead-in like "When you get a chance" gets a comma after it.');
+  // "December 16, 2026, in Gilbert": comma after the year when the sentence keeps going
+  rule(1, 'comma', new RegExp('(?<=\\b(?:' + MONTH + ')\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+(?:19|20)\\d{2})\\s+(?=(?:in|at|on|for|and|to|is|was|will|we|i|the|from|with|when|so|but|because)\\b)', 'gi'), ', ', 'Comma after the year', 'In a full date, the year gets a comma after it when the sentence keeps going.');
+  // Sign-off line: "Thanks" then a name on the next line
+  rule(1, 'comma', /(?<=(?:^|\n)[ \t]*)(?:thanks|thank\s+you|thanks\s+again|thank\s+you\s+again|thanks\s+so\s+much|many\s+thanks|best|best\s+regards|regards|kind\s+regards|warm\s+regards|sincerely|cheers|respectfully|love|take\s+care|all\s+the\s+best|talk\s+soon|see\s+you\s+soon|v\/r|very\s+respectfully)(?=[ \t]*\n[ \t]*[A-Z][\w'’.-]*(?:[ \t]+[A-Z&][\w'’.-]*){0,3}[ \t]*(?:\n|$))/gi, function (m) { return m + ','; }, 'Comma after the sign-off', 'Put a comma after "Thanks" or "Best regards" when your name goes under it.');
+  // Run-together openers: "How are you doing I wanted to ask" -> "How are you doing? I wanted to ask"
+  rule(1, 'punct', /(?<=(?:^|[.!?,]\s+|\n|(?:hey|hi|hello|morning)\s+(?:[A-Z][a-z'’]+|there|team|all|guys|everyone),?\s+)[ \t]*)(how\s+are\s+(?:you|u|ya)(?:\s+doing)?(?:\s+today)?|how(?:'s|’s|s)\s+it\s+going|how\s+is\s+it\s+going|how\s+have\s+you\s+been|how(?:'s|’s|s|\s+was|\s+is)\s+your\s+(?:day|weekend|trip|night|morning|week|vacation|holiday|family)(?:\s+going)?|what(?:'s|’s|s)\s+up|hope\s+(?:you(?:'re|’re|\s+are)\s+(?:doing\s+)?(?:well|good|great)|all\s+is\s+well|you\s+had\s+a\s+(?:good|great|nice)\s+(?:day|weekend|trip|night|week|holiday))|thanks\s+(?:so\s+much|again|in\s+advance|for\s+(?:your|the|all\s+the|all\s+your)\s+help)|thank\s+you\s+(?:so\s+much|again|for\s+(?:your|the|all\s+the|all\s+your)\s+help))(\s+)(?=(?:i|i'm|i'll|i've|i'd|we|we're|we'll|just|my|so|can|could|did|do|are|is|let|quick|it|this|the|our|wanted|was)\b(?![\w'’]))/gi, function (m, phrase) {
+    return phrase + (/^(?:how|what)/i.test(phrase) ? '?' : '.') + ' ';
+  }, 'New sentence', 'This starts a new sentence, so it needs a period or question mark first.');
 
   // Days, months, names that need capitals
   rule(0, 'capital', new RegExp('(?<![\\w\'’@#/.])(' + Object.keys(DAYS).join('|') + ')(?![\\w\'’@]|\\.\\w)', 'g'),
@@ -709,8 +791,35 @@
   var CASE_CATS = { phrase: 1, apostrophe: 1, word: 1, grammar: 1, spelling: 1, textspeak: 1, tone: 1 };
   var ABBREV = /(?:^|\s)(?:e\.g|i\.e|etc|vs|mr|mrs|ms|dr|st|jr|sr|approx|no|inc|ltd|co|ave|blvd)\.$/i;
 
+  // Is this sentence a question? Looks at how it starts (and a few tag endings), not just the first word.
+  var Q_OPEN = /^(?:(?:hey|hi|hello|yo|so|and|but|well|ok|okay|also|oh|um|uh|anyway|btw|quick\s+question|sorry|plus|alright|real\s+quick|just\s+curious|question)[,\s]+)+/i;
+  var Q_NAME = /^(?:hey|hi|hello|yo)\s+[A-Z][a-z'’]+[,\s]+/;
+  var Q_SUBJ = "(?:i|you|u|we|they|he|she|it|that|this|there|these|those|y'all|yall|everyone|everybody|anyone|anybody|someone|somebody|the|a|an|my|your|our|their|his|her|its|we|any|all|each)";
+  var Q_AUX = "(?:are|is|am|was|were|can|could|would|will|should|shall|may|might|must|do|does|did|have|has|had|aren't|isn't|wasn't|weren't|can't|couldn't|wouldn't|won't|shouldn't|don't|doesn't|didn't|haven't|hasn't|hadn't|arent|isnt|wasnt|werent|cant|couldnt|wouldnt|wont|shouldnt|dont|doesnt|didnt|havent|hasnt)";
+  var Q_AUX_RE = new RegExp('^' + Q_AUX + "\\s+" + Q_SUBJ + "(?![\\w'’])", 'i');
+  var Q_WH_RE = /^(?:what|when|where|why|how|which)(?:(?:'s|’s|'re|’re|'d|’d|'ll|’ll)(?![\w'’])|\s+(?:are|is|am|was|were|can|could|would|will|should|do|does|did|have|has|had|aren't|isn't|wasn't|don't|doesn't|didn't|won't|can't|about|else|much|many|long|far|often|soon|come|exactly)(?![\w'’]))|^(?:what|which)\s+(?:time|kind|type|day|days|one|ones|part|way|size|color|colour|model|number|address|room|floor|door|panel|zone|code|account|site|job|tech|techs|if|of|for|the|that|this|your|my|our|their|his|her|those|these)(?![\w'’])/i;
+  var Q_WHY_RE = /^why\s+(?:not|so|on\s+earth|exactly)(?![\w'’])/i;
+  var Q_WHO_RE = /^(?:who|whose|whom)(?![\w'’])(?!\s+(?:i|we|they|he|she)(?![\w'’]))/i;
+  var Q_TAG_RE = /(?:,\s*right|\b(?:tonight|tomorrow|today|then|later|still|too|again|soon|now|yet)\s+right|,\s*(?:isn't|aren't|don't|didn't|won't|can't|wasn't|doesn't|haven't|hasn't|wouldn't|couldn't|shouldn't)\s+(?:it|you|we|they|he|she|there|i)|,\s*(?:yes|yeah|ok|okay)\s+or\s+no|\bor\s+not|\bright)\s*$/i;
+  var Q_NOT = /^(?:how\s+(?:about\s+)?(?:nice|great|cool|awesome|funny|sweet|kind)\b|what\s+a\b|what\s+an\b|how\s+much\s+i\b)/i;
+  function isQuestion(sent) {
+    var s = String(sent || '').replace(/^[\s"'(\[]+/, '').replace(/[\s"')\]]+$/, '');
+    s = s.replace(Q_NAME, '').replace(Q_OPEN, '');
+    if (!s || s.split(/\s+/).length < 2) return false;
+    if (Q_NOT.test(s)) return false;
+    if (Q_AUX_RE.test(s) || Q_WH_RE.test(s) || Q_WHO_RE.test(s) || Q_WHY_RE.test(s)) {
+      // "Do the dishes" "Have a good day" "Will do" "Can do" are not questions
+      if (/^(?:do|have|has|had)\s+(?:the|a|an|my|your|our|their|his|her|that|this|these|those|it)(?![\w'’])/i.test(s)) return false;
+      return true;
+    }
+    if (/^(?:any|anyone|anybody|someone|somebody)\s+(?:luck|update|updates|news|word|idea|ideas|chance|thoughts|questions|issues|problems|know|have|got|seen|heard|free|available|around|want|wanna|need)\b/i.test(s) && !/[,;]/.test(s)) return true;
+    if (/^(?:you|u)\s+(?:coming|going|good|ok|okay|there|home|up|around|free|busy|still|sure|ready|done|awake|working|on\s+your\s+way|on\s+the\s+way|guys|want|wanna|need|got|have|think|know|see|hear|remember)\b/i.test(s) && s.split(/\s+/).length <= 8 && /\b(?:right|yet|still|today|tonight|tomorrow|now|later|too|guys|ok|okay)\s*$/i.test(s)) return true;
+    return Q_TAG_RE.test(s);
+  }
+
   function check(text, opts) {
     opts = opts || {};
+    clauseSeen = {};
     var tone = opts.tone == null ? 0 : opts.tone;
     var ignore = opts.ignore || {};
     var custom = opts.custom || [];
@@ -821,18 +930,68 @@
       if (ok) edits.push(capEdit);
     });
 
-    // End punctuation (Clean and Pro)
+    // Punctuation inside and at the end of the message (Clean and Pro)
     if (tone >= 1) {
+      var free = function (a, b) { return edits.every(function (e) { return e.end <= a || e.start >= b || (e.start === e.end && (e.start === a || e.start === b) && a !== b); }) && edits.every(function (e) { return !(e.start === e.end && e.start === a && a === b); }); };
+      // a period that closes a question: "Did you get my text. I sent it" -> "?"
+      var qre = /(?<=^|[.!?]["')\]]*\s+|\n)([^.!?\n]+?)\.(?=["')\]]*(?:\s|$))/g, qm;
+      while ((qm = qre.exec(text))) {
+        var dot = qm.index + qm[0].length - 1;
+        if (text.charAt(dot + 1) === '.' || text.charAt(dot - 1) === '.') continue;
+        if (ABBREV.test(text.slice(0, dot + 1))) continue;
+        if (!isQuestion(qm[1])) continue;
+        if (!free(dot, dot + 1)) continue;
+        edits.push({ start: dot, end: dot + 1, from: '.', to: '?', cat: 'punct', title: 'Question mark', why: 'This sentence asks something, so it ends with a question mark.', pr: 998 });
+      }
+      // lines with no end mark, followed by more lines
+      var lines = text.split('\n'), off = 0;
+      var GREET_LINE = /^\s*(?:hi|hey|hello|dear|good\s+(?:morning|afternoon|evening)|morning|thanks|thank\s+you|thanks\s+again|thank\s+you\s+again|many\s+thanks|best|best\s+regards|regards|kind\s+regards|warm\s+regards|sincerely|cheers|respectfully|love|take\s+care|all\s+the\s+best|talk\s+soon|see\s+you\s+soon|v\/r)\b/i;
+      for (var li = 0; li < lines.length - 1; li++) {
+        var ln = lines[li], lnT = ln.replace(/\s+$/, ''), lEnd = off + lnT.length;
+        off += ln.length + 1;
+        if (!/[A-Za-z0-9)]$/.test(lnT)) continue;
+        if (!/\S/.test(lines.slice(li + 1).join(''))) continue;
+        if (/^\s*(?:[-*•>#]|\d+[.)])/.test(lnT) || GREET_LINE.test(lnT)) continue;
+        if (/(?:https?:|www\.|@)\S*$/i.test(lnT)) continue;
+        var lastS = lnT.split(/[.!?]["')\]]*\s+/).pop();
+        var nW = lastS.split(/\s+/).filter(Boolean).length;
+        if (/^\s*(?:[A-Z][\w'’.&-]*\s*){1,4}$/.test(lnT) && nW <= 4) continue; // a name or heading line
+        var mark = isQuestion(lastS) ? '?' : nW >= 4 ? '.' : '';
+        if (!mark) continue;
+        var pre = edits.filter(function (e) { return e.end === lEnd && /[.!?]$/.test(e.to); }).length;
+        if (pre || !free(lEnd, lEnd)) continue;
+        edits.push({ start: lEnd, end: lEnd, from: '', to: mark, cat: 'punct', title: mark === '?' ? 'Question mark' : 'End punctuation', why: mark === '?' ? 'This line asks something, so it ends with a question mark.' : 'End this sentence with a period.', pr: 999 });
+      }
+      // the very end
       var t = text.replace(/\s+$/, '');
       var words = t.split(/\s+/).filter(Boolean).length;
       if (words >= 3 && /[A-Za-z0-9)]$/.test(t)) {
         var endPos = t.length;
         var covered = edits.some(function (e) { return e.end === endPos && /[.!?]$/.test(e.to); });
         var lastWord = (t.match(/[^\s]+$/) || [''])[0];
-        if (!covered && !/^(https?:|www\.)/i.test(lastWord) && !/@/.test(lastWord)) {
-          edits.push({ start: endPos, end: endPos, from: '', to: /^(who|what|when|where|why|how|are|is|do|does|did|can|could|would|will|should)\b/i.test(t.split(/[.!?]\s+/).pop()) ? '?' : '.', cat: 'punct', title: 'End punctuation', why: 'End the message with a period or question mark.', pr: 999 });
+        // where does the last sentence start? after the last end mark, line break, or a mark we just added
+        var sStart = 0, bm, bre = /[.!?]["')\]]*\s+|\n/g;
+        while ((bm = bre.exec(t))) sStart = bm.index + bm[0].length;
+        edits.forEach(function (e) { if (e.start >= sStart && e.end < endPos && /[.!?]\s*$/.test(e.to) && e.cat === 'punct') sStart = e.end; });
+        var lastSent = t.slice(sStart);
+        var lastLine = t.slice(t.lastIndexOf('\n') + 1);
+        var nameLine = t.indexOf('\n') >= 0 && /^\s*(?:[A-Z][\w'’.&-]*\s*){1,4}$/.test(lastLine);
+        if (!covered && !nameLine && !/^(https?:|www\.)/i.test(lastWord) && !/@/.test(lastWord)) {
+          edits.push({ start: endPos, end: endPos, from: '', to: isQuestion(lastSent) ? '?' : '.', cat: 'punct', title: 'End punctuation', why: 'End the message with a period or question mark.', pr: 999 });
         }
       }
+      // capital letter after a sentence break we added in the middle
+      edits.slice().forEach(function (e) {
+        if (e.cat !== 'punct' || !/[.?!]\s+$/.test(e.to)) return;
+        var nm2 = text.slice(e.end).match(/^[a-z][\w'’]*/);
+        if (!nm2) return;
+        var a = e.end, b = e.end + nm2[0].length;
+        var hit = null;
+        edits.forEach(function (x) { if (x !== e && x.start < b && x.end > a) hit = x; });
+        if (hit) { if (hit.start === a && /^[a-z]/.test(hit.to)) hit.to = hit.to.charAt(0).toUpperCase() + hit.to.slice(1); return; }
+        var w2 = nm2[0];
+        edits.push({ start: a, end: b, from: w2, to: /^i$/.test(w2) ? 'I' : w2.charAt(0).toUpperCase() + w2.slice(1), cat: 'capital', title: 'Capital letter', why: 'Start each sentence with a capital letter.', pr: 0 });
+      });
     }
 
     edits.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
@@ -855,7 +1014,7 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.5.2', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.6.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
 
