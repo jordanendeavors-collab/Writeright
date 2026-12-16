@@ -103,6 +103,32 @@ var WWRSPELL = (function () {
     out.sort(function (a, b) { return b[1] - a[1]; });
     return out.slice(0, n || 3).map(function (x) { return x[0]; });
   }
-  return { correct: correct, known: known, rank: rank, suggestions: suggestions, ready: function () { init(); return N > 0; }, _tune: function (k, m) { K = k; M = m; cache.clear(); } };
+  // A word with letters skipped in the middle (punctio -> punctuation): same first five letters,
+  // every typed letter in order, at most five letters missing, and one clear common word.
+  var PRE = null, cut = new Map();
+  function skipped(w) {
+    if (w.length < 6 || w.length > 16) return null;
+    if (cut.has(w)) return cut.get(w);
+    if (!PRE) { PRE = new Map(); RANK.forEach(function (r, x) { if (x.length >= 7 && r <= 40000 && /^[a-z]+$/.test(x)) { var k = x.slice(0, 5), a = PRE.get(k); if (a) a.push(x); else PRE.set(k, [x]); } }); }
+    var list = PRE.get(w.slice(0, 5)) || [], hits = [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (x.length <= w.length || x.length > w.length + 5) continue;
+      for (var a = 0, b = 0; a < w.length && b < x.length; b++) if (w[a] === x[b]) a++;
+      if (a === w.length) hits.push(x);
+    }
+    hits.sort(function (p, q) { return RANK.get(p) - RANK.get(q); });
+    var out = hits.length && (hits.length === 1 || RANK.get(hits[1]) >= RANK.get(hits[0]) * 3) ? hits[0] : null;
+    cut.set(w, out);
+    return out;
+  }
+  function correct2(w, opts) {
+    var r = correct(w, opts);
+    if (r || (opts && (opts.fast || opts.debug || opts.boost))) return r;
+    init();
+    if (!w || /[^a-z]/.test(w) || known(w) || (opts && opts.known && opts.known(w))) return r;
+    return skipped(w) || r;
+  }
+  return { correct: correct2, known: known, rank: rank, suggestions: suggestions, ready: function () { init(); return N > 0; }, _tune: function (k, m) { K = k; M = m; cache.clear(); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = WWRSPELL;

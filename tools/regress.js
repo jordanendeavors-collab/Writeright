@@ -59,6 +59,17 @@ const CASES = [
   ["Please use proper grammar.", null],
   ["I'm looking forward to seeing if it works.", null],
   ["Dan said the DMP panel is fine.", null],
+  // Dec 16 (1.0.37): cut-off words, stray period, typos that make real words
+  ["Okay, let's see if punctio. Is being caught and if mote spots ate taken ip or not?", "Okay, let's see if punctuation is being caught and if more spots are taken up or not?"],
+  ["They ate out last night.", null],
+  ["We ate all the pizza.", null],
+  ["There was a mote of dust on the lens.", null],
+  ["Check my ip address first.", null],
+  ["The IP camera is offline.", null],
+  ["We'll see what happens. Has anyone called?", null],
+  ["The spots ate taken already.", "The spots are taken already."],
+  ["Can you pick it ip after work?", "Can you pick it up after work?"],
+  ["We need mote time.", "We need more time."],
 ];
 function engineFrom(file) {
   const h = fs.readFileSync(file, "utf8"), i = h.indexOf("/* We Write Right grammar engine");

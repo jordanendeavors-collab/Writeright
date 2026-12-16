@@ -272,7 +272,7 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* We Write Right grammar engine v2.6.0
+/* We Write Right grammar engine v2.7.0
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -678,6 +678,20 @@
     return phrase + (/^(?:how|what)/i.test(phrase) ? '?' : '.') + ' ';
   }, 'New sentence', 'This starts a new sentence, so it needs a period or question mark first.');
 
+  // ---------- 2.7: typos that make real words ----------
+  // "they ate taken" -> "they are taken": only when the next word can't follow "ate"
+  rule(1, 'spelling', /(?<=\b(?:we|they|you|these|those|[a-z]{2,}s)[ \t]+)ate(?=[ \t]+(?:being|going|coming|getting|doing|working|running|looking|trying|taking|taken|done|gone|given|seen|known|ready|closed|available|booked|supposed|able|sure)\b)/gi,
+    'are', 'Wrong word', 'Looks like "are" got typed as "ate".');
+  // "taken ip" -> "taken up"
+  rule(1, 'spelling', /(?<=\b(?:taken|take|takes|took|pick|picked|set|show|showed|shows|back|hang|give|shut|get|gets|got|come|came|end|ended|sign|signed|catch|caught|look|looked|call|called|fill|filled|clean|power|boot|start|pull|pulled|make|made|mess|messed|hook|hooked|mix|tie|step|fix|keep|open|load|pop|popped|lock|wrap|wrapped|sum|stand|stood|meet|go|went|turn|turned|stay|sit|speed|clear|charge|plug|plugged|lift|hold|build|it|them|him|her|me|us|this|that|what(?:'s|’s|s))[ \t]+)ip(?![\w'’])(?![ \t]+(?:address(?:es)?|cameras?|cams?|phones?|ranges?|scheme|conflicts?|config|settings|numbers?|ports?|blocks?|reservations?|allowlist|subnets?|lease|leases|scanner|addr)\b)/g,
+    'up', 'Wrong word', 'Looks like "up" got typed as "ip".');
+  // "mote spots" -> "more spots" (keep "a mote of dust")
+  rule(1, 'spelling', /(?<!\b(?:a|the|of|each|every|single|tiny|little|dust|speck|this|that|no)[ \t]+)\bmote(?![\w'’])(?![ \t]+(?:of|in|and[ \t]+beam)\b)/g,
+    'more', 'Wrong word', 'Looks like "more" got typed as "mote".');
+  // "see if punctuation. Is being caught" -> "see if punctuation is being caught"
+  rule(1, 'punct', /(?<=\b(?:if|whether|that|because|when|since|while|though|although|where|how|what|why)[ \t]+[A-Za-z][\w'’-]*)\.[ \t]+(Is|Are|Was|Were|Has|Have|Had|Will|Can|Could|Would|Should|Does|Do|Did)(?=[ \t]+(?:being|been|going|getting|coming|working|done|still|not|taken|already|actually|really|also)\b)/g,
+    function (m, aux) { return ' ' + aux.toLowerCase(); }, 'Stray period', 'This period splits one sentence in two.');
+
   // Days, months, names that need capitals
   rule(0, 'capital', new RegExp('(?<![\\w\'’@#/.])(' + Object.keys(DAYS).join('|') + ')(?![\\w\'’@]|\\.\\w)', 'g'),
     function (m) { return DAYS[m] && DAYS[m] !== m ? DAYS[m] : null; }, 'Capital letter', 'Days, months, holidays and names start with a capital letter.');
@@ -1014,7 +1028,7 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.6.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.7.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
 
