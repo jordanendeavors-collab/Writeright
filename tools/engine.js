@@ -1,4 +1,4 @@
-/* We Write Right grammar engine v2.7.0
+/* We Write Right grammar engine v2.8.0
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -120,6 +120,13 @@
   var DAYS = { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday', sunday: 'Sunday', january: 'January', february: 'February', april: 'April', june: 'June', july: 'July', september: 'September', october: 'October', november: 'November', december: 'December', christmas: 'Christmas', thanksgiving: 'Thanksgiving', english: 'English', spanish: 'Spanish', american: 'American', mexican: 'Mexican', facebook: 'Facebook', google: 'Google', instagram: 'Instagram', iphone: 'iPhone', ipad: 'iPad', youtube: 'YouTube', wifi: 'Wi-Fi', tv: 'TV', easter: 'Easter', halloween: 'Halloween', hanukkah: 'Hanukkah', french: 'French', german: 'German', italian: 'Italian', chinese: 'Chinese', japanese: 'Japanese', korean: 'Korean', canadian: 'Canadian', british: 'British', european: 'European', african: 'African', asian: 'Asian', america: 'America', canada: 'Canada', mexico: 'Mexico', arizona: 'Arizona', texas: 'Texas', california: 'California', florida: 'Florida', colorado: 'Colorado', utah: 'Utah', nevada: 'Nevada', idaho: 'Idaho', montana: 'Montana', wyoming: 'Wyoming', phoenix: 'Phoenix', tucson: 'Tucson', amazon: 'Amazon', netflix: 'Netflix', tiktok: 'TikTok', whatsapp: 'WhatsApp', linkedin: 'LinkedIn', gmail: 'Gmail', android: 'Android', samsung: 'Samsung', microsoft: 'Microsoft', alexa: 'Alexa', siri: 'Siri', chatgpt: 'ChatGPT', paypal: 'PayPal', venmo: 'Venmo', walmart: 'Walmart', costco: 'Costco', bluetooth: 'Bluetooth' };
 
   // Text speak: [pattern word, replacement, minTone]
+  var NUMROW = { '1': 'q', '2': 'w', '3': 'e', '4': 'r', '5': 't', '6': 'y', '7': 'u', '8': 'i', '9': 'o', '0': 'p' };
+  var KEYNB = {};
+  (function () { var rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], pos = {}; rows.forEach(function (r, y) { for (var x = 0; x < r.length; x++) pos[r[x]] = [x + y * 0.5, y]; });
+    Object.keys(pos).forEach(function (a) { KEYNB[a] = Object.keys(pos).filter(function (b) { return b !== a && Math.abs(pos[a][0] - pos[b][0]) <= 1.01 && Math.abs(pos[a][1] - pos[b][1]) <= 1; }).join(''); }); })();
+  var SHORT_COMMON = {}; 'the you and how what are for was not but can get got had has her him his its may now our out see she too two use way who why yes yet all any did day let new one say put off own try ask big end few lot top buy pay ago is in it of on or to up us we me my no so an at be by do go he if am as'.split(' ').forEach(function (w) { SHORT_COMMON[w] = 1; });
+  var SHORT_TYPO = { ia: 1, tou: 1, ot: 1, rhe: 1, tge: 1, yhe: 1, thw: 1 };
+  var SHORT_OK = {}; 'hr hrs pm am ok tv id im ur ya yo uh um oh ah eh hm mm ha lol ip hd sd ad ok ex ya omg btw idk tbh irl brb fyi jr sr mr ms dr st rd th nd vs ie eg etc ft lb lbs oz mi km kg mg ml cm mm qt pt gb mb kb tb hp ac dc pc os io ui ux re cc bc ps pps aka asl kk ty np jk wtf smh rn imo ngl fr nm hbu wbu wyd gm gn gg ez xd pls plz thx tho ima'.split(' ').forEach(function (w) { SHORT_OK[w] = 1; });
   var SHORTHAND = {
     pls: 'please', plz: 'please', plez: 'please', thx: 'thanks', thnx: 'thanks', tnx: 'thanks',
     np: 'no problem', idk: "I don't know", imo: 'in my opinion', btw: 'by the way', rn: 'right now',
@@ -339,12 +346,19 @@
   // "Thanks Wayne for the help": commas around the name
   rule(0, 'comma', new RegExp("(?<=(?:^|[.!?]\\s+|\\n)[ \\t]*(?:[Tt]hanks|[Tt]hank\\s+you))\\s+(" + NAME + ")\\s+(?=(?:for|so|again|very|a\\s+lot|i|we|that|this|it|both|guys)\\b(?![\\w'’]))", 'g'), function (m, name) { return ', ' + name + ', '; }, 'Commas around the name', 'Put commas around the name of the person you are talking to.');
   // "See you tomorrow Wayne": comma before the name at the end
-  rule(0, 'comma', /(?<=\b(?:see\s+you(?:\s+(?:later|soon|tomorrow|tonight|then|there|guys))?|talk\s+(?:to\s+you\s+)?(?:later|soon|tomorrow)|love\s+you|miss\s+you|bye|goodbye|good\s?night|congrats|congratulations|happy\s+birthday|merry\s+christmas|happy\s+holidays|happy\s+new\s+year|you\s+too|me\s+too|got\s+it|sounds\s+good|will\s+do|no\s+problem|of\s+course|good\s+job|great\s+job|nice\s+work|good\s+work|great\s+work|thanks\s+again|thank\s+you\s+again|take\s+care|drive\s+safe|be\s+safe|welcome\s+back|good\s+luck|well\s+done|thank\s+you\s+so\s+much|thanks\s+so\s+much))\s+(?=[A-Za-z][a-z'’]+\s*(?:[.!?]|$))/gi, function () {
+  rule(0, 'comma', /(?<=\b(?:(?:nice|good|great|glad|pleased|happy)\s+to\s+(?:meet|see|hear\s+from|talk\s+to|work\s+with)\s+you|(?:nice|good|great)\s+(?:meeting|seeing|talking\s+to|working\s+with)\s+you|see\s+you(?:\s+(?:later|soon|tomorrow|tonight|then|there|guys))?|talk\s+(?:to\s+you\s+)?(?:later|soon|tomorrow)|love\s+you|miss\s+you|bye|goodbye|good\s?night|congrats|congratulations|happy\s+birthday|merry\s+christmas|happy\s+holidays|happy\s+new\s+year|you\s+too|me\s+too|got\s+it|sounds\s+good|will\s+do|no\s+problem|of\s+course|good\s+job|great\s+job|nice\s+work|good\s+work|great\s+work|thanks\s+again|thank\s+you\s+again|take\s+care|drive\s+safe|be\s+safe|welcome\s+back|good\s+luck|well\s+done|thank\s+you\s+so\s+much|thanks\s+so\s+much))\s+(?=[A-Za-z][a-z'’]+\s*(?:[.!?]|$|,[ \t]+(?:let|please|can|could|would|will|i|i'm|i’m|i'll|i’ll|we|we're|we’re|we'll|we’ll|call|text|send|give|hope|talk|just|what|how|when|it|it's|it’s|that|this|you|your|thanks|thank|looking|shoot|feel|tell|have|did|do|are|is|glad|so|my|our)\b))/gi, function () {
     var a = arguments, m = a[0], idx = a[a.length - 2], str = a[a.length - 1];
     var name = (str.slice(idx + m.length).match(/^[A-Za-z][a-z'’]+/) || [''])[0];
     if (!upAt(str, idx + m.length) || new RegExp('^(?:' + NOT_NAME + ')$').test(name)) return null;
     return ', ';
   }, 'Comma before the name', 'Put a comma before the name of the person you are talking to.');
+  // "Nice to meet you, Sean, let me know...": the name closes the greeting, so a new sentence starts after it
+  rule(0, 'punct', new RegExp("(?<=\\b(?:(?:nice|good|great|glad|pleased|happy)\\s+to\\s+(?:meet|see|hear\\s+from|talk\\s+to|work\\s+with)\\s+you|(?:nice|good|great)\\s+(?:meeting|seeing|talking\\s+to|working\\s+with)\\s+you|see\\s+you\\s+(?:later|soon|tomorrow|tonight)|thanks\\s+again|thank\\s+you\\s+(?:again|so\\s+much))[ \\t]*,?[ \\t]+" + NAME + ")[ \\t]*,[ \\t]+(" + "let|please|can|could|would|will|i|i'm|i’m|i'll|i’ll|we|we're|we’re|we'll|we’ll|call|text|send|give|hope|talk|just|what|how|when|it|it's|it’s|that|this|you|your|thanks|thank|looking|shoot|feel|tell|have|did|do|are|is|glad|so|my|our" + ")(?![\\w'’])", 'gi'), function (m, w) {
+    var a = arguments, idx = a[a.length - 2], str = a[a.length - 1];
+    var name = (str.slice(0, idx).match(/([A-Za-z][a-z'’]+)\s*$/) || ['', ''])[1];
+    if (!/^[A-Z]/.test(name) || new RegExp('^(?:' + NOT_NAME + ')$').test(name)) return null;
+    return '. ' + w.charAt(0).toUpperCase() + w.slice(1);
+  }, 'New sentence', 'The greeting ends with the name. Start the next thought as its own sentence.');
   // "Yes that works", "No the door was locked", "Sure go ahead"
   rule(0, 'comma', /(?<=(?:^|[.!?]\s+)(?:yes|yeah|yep|yup|no|nope|nah|sure|ok|okay|alright))\s+(?=(?:the|that|this|it'll|we'll|you'll|they'll|he'll|she'll|i'd|we'd|you'd|we've|you've|they've|i've|sir|ma'am|maam|go|do|don't|dont|just|but|my|your|our|his|her|their|send|call|text|let|tomorrow|today|tonight|there|that's)\b(?![\w'’]))/gi, ', ', 'Comma after yes or no', 'Put a comma after "yes," "no," "sure" or "okay" when more of the sentence follows.');
   // "So I went", "Well the door", "Oh I see"
@@ -557,7 +571,7 @@
     return Q_TAG_RE.test(s);
   }
 
-  function check(text, opts) {
+  function checkOnce(text, opts) {
     opts = opts || {};
     clauseSeen = {};
     var tone = opts.tone == null ? 0 : opts.tone;
@@ -627,6 +641,44 @@
         try { fix = speller(w); } catch (e) { fix = null; }
         var midCap = w !== lw && !/(?:^|[.!?]["')\]]*\s+|\n\s*)$/.test(text.slice(0, wm.index)); // only a held key gets here
         if (fix && fix !== w) cands.push({ start: wm.index, end: wm.index + w.length, from: w, to: midCap ? fix : matchCase(w, fix), cat: 'spelling', title: 'Spelling', why: 'Not a word we know. Tap to skip it if it is a name.', pr: 900 });
+      }
+      var SP = root.WWRSPELL;
+      if (SP && SP.rank && SP.known) {
+        var overlaps = function (a, b) { return cands.some(function (c) { return c.start < b && c.end > a; }); };
+        var atStart = function (i) { return /(?:^|[.!?]["')\]]*\s+|\n\s*)$/.test(text.slice(0, i)); };
+        // A number-row slip inside a word: Nic3 -> Nice, y9u -> you (each digit sits right above its letter)
+        var dre = /(?<![\w'’@#/.\-:$%+])[A-Za-z0-9]{3,24}(?![\w'’@/\-%]|\.\w|:\d)/g, dm;
+        while ((dm = dre.exec(text))) {
+          var tok = dm[0], letters = tok.replace(/[^A-Za-z]/g, '');
+          if (!/\d/.test(tok) || letters.length < 2 || tok.replace(/[^0-9]/g, '').length > 2) continue;
+          if (letters !== letters.toLowerCase() && tok.slice(1) !== tok.slice(1).toLowerCase()) continue; // CAPS codes, model numbers
+          var ltok = tok.toLowerCase();
+          if (SHORTHAND.hasOwnProperty(ltok) || ignore[ltok]) continue;
+          var sw = ltok.replace(/\d/g, function (d) { return NUMROW[d]; });
+          var good = function (x) { return SP.known(x) && SP.rank(x) && SP.rank(x) <= 30000; };
+          var sw0 = ltok.replace(/\d/g, function (d) { return d === '0' ? 'o' : NUMROW[d]; }); // a zero for the letter o
+          var hit = good(sw) ? sw : good(sw0) ? sw0 : null;
+          if (!hit && /[a-z]\d+[a-z]/.test(ltok) && sw.length >= 4) { try { hit = SP.correct(sw); } catch (e) { hit = null; } if (hit && / /.test(hit)) hit = null; }
+          if (!hit || overlaps(dm.index, dm.index + tok.length)) continue;
+          cands.push({ start: dm.index, end: dm.index + tok.length, from: tok, to: matchCase(tok, hit), cat: 'spelling', title: 'Spelling', why: 'Looks like a number key got hit for the letter under it.', pr: 890 });
+        }
+        // Short words with one key slipped to its neighbour: thw -> the, yoi -> you, hpw -> how, ia -> is
+        var sre = /(?<![\w'’@#/.\-])[A-Za-z]{2,3}(?![\w'’@/\-]|\.\w)/g, sm;
+        while ((sm = sre.exec(text))) {
+          var sw2 = sm[0], lw2 = sw2.toLowerCase();
+          if (sw2 !== lw2 && !(sw2 === lw2.charAt(0).toUpperCase() + lw2.slice(1) && atStart(sm.index))) continue; // names, codes, states
+          if (SHORTHAND.hasOwnProperty(lw2) || CONTRACTIONS.hasOwnProperty(lw2) || SPELLING.hasOwnProperty(lw2) || ignore[lw2] || SHORT_OK[lw2]) continue;
+          if (SP.known(lw2) && !SHORT_TYPO[lw2]) continue; // a real word, even a rare one, stays
+          if (overlaps(sm.index, sm.index + sw2.length)) continue;
+          var found = [];
+          for (var si = 0; si < lw2.length; si++) {
+            var nb = KEYNB[lw2.charAt(si)] || '';
+            for (var sj = 0; sj < nb.length; sj++) { var cw = lw2.slice(0, si) + nb.charAt(sj) + lw2.slice(si + 1); if (SHORT_COMMON[cw] && found.indexOf(cw) < 0) found.push(cw); }
+          }
+          if (found.length > 1) { found.sort(function (a, b) { return SP.rank(a) - SP.rank(b); }); if (SP.rank(found[1]) < SP.rank(found[0]) * 8) continue; }
+          if (!found.length) continue;
+          cands.push({ start: sm.index, end: sm.index + sw2.length, from: sw2, to: matchCase(sw2, found[0]), cat: 'spelling', title: 'Spelling', why: 'Looks like a finger hit the key next to it.', pr: 905 });
+        }
       }
     }
 
@@ -737,10 +789,48 @@
     edits.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
     edits.forEach(function (e) { e.id = e.start + ':' + e.end + ':' + e.to; delete e.pr; });
 
+    return { edits: edits, score: scoreOf(text, edits) };
+  }
+
+  function scoreOf(text, edits) {
     var wordCount = Math.max(1, text.split(/\s+/).filter(Boolean).length);
     var weight = edits.reduce(function (s, e) { return s + (e.cat === 'tone' || e.cat === 'textspeak' ? 0.4 : e.cat === 'spacing' || e.cat === 'punct' ? 0.5 : 1); }, 0);
-    var score = edits.length ? Math.max(0, Math.min(99, Math.round(100 - (weight / wordCount) * 120))) : 100;
-    return { edits: edits, score: score };
+    return edits.length ? Math.max(0, Math.min(99, Math.round(100 - (weight / wordCount) * 120))) : 100;
+  }
+
+  // Two passes: fix the misspelled words first, then check again so the comma,
+  // run-on and question rules can see the real words ("Nic3 to meet y9u Sean, let me know").
+  function check(text, opts) {
+    var r1 = checkOnce(text, opts);
+    var base = r1.edits.filter(function (e) { return (e.cat === 'spelling' || e.cat === 'textspeak' || e.cat === 'mine') && e.end > e.start && e.to !== e.from; });
+    if (!base.length) return r1;
+    var t2 = apply(text, base), r2;
+    try { r2 = checkOnce(t2, opts); } catch (err) { return r1; }
+    var regs = [], d = 0;
+    base.forEach(function (b) { var ns = b.start + d; d += b.to.length - (b.end - b.start); regs.push({ b: b, ns: ns, ne: ns + b.to.length, used: false }); });
+    var orig = function (p) { var o = p; regs.forEach(function (r) { if (r.ne <= p) o -= r.b.to.length - (r.b.end - r.b.start); }); return o; };
+    var out = [];
+    r2.edits.forEach(function (e) {
+      var hit = regs.filter(function (r) { return r.ns < Math.max(e.end, e.start + 1) && Math.min(e.start, e.end - 1) < r.ne && (e.end > e.start ? (r.ns < e.end && e.start < r.ne) : (r.ns < e.start && e.start < r.ne)); });
+      if (!hit.length) { var a = orig(e.start), z = orig(e.end); var c = {}; for (var k in e) c[k] = e[k]; c.start = a; c.end = z; c.from = text.slice(a, z); out.push(c); return; }
+      if (hit.some(function (r) { return r.used; })) return;
+      var A = Math.min(e.start, hit[0].ns), B = Math.max(e.end, hit[hit.length - 1].ne);
+      var oa = orig(A), ob = orig(B);
+      var to = t2.slice(A, e.start) + e.to + t2.slice(e.end, B);
+      var src = e.cat === 'capital' ? hit[0].b : e;
+      hit.forEach(function (r) { r.used = true; });
+      out.push({ start: oa, end: ob, from: text.slice(oa, ob), to: to, cat: src.cat, title: src.title, why: src.why });
+    });
+    regs.forEach(function (r) { if (!r.used) out.push(r.b); });
+    out.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
+    var edits = [], lastEnd = -1;
+    out.forEach(function (e) {
+      if (e.start < lastEnd || (e.start === e.end && e.start === lastEnd && edits.length && edits[edits.length - 1].start === e.start && edits[edits.length - 1].end === e.start)) return;
+      if (e.to === e.from) return;
+      e.id = e.start + ':' + e.end + ':' + e.to; delete e.pr;
+      edits.push(e); lastEnd = e.end;
+    });
+    return { edits: edits, score: scoreOf(text, edits) };
   }
 
   function apply(text, edits, skip) {
@@ -754,6 +844,6 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.7.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.8.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);

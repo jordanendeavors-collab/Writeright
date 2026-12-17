@@ -1,4 +1,4 @@
-// Grammar regression check: every slip fixed on Dec 9 (1.0.18-1.0.21) and Dec 15 (1.0.36), run with the speller loaded like the app.
+// Grammar regression check: every slip fixed on Dec 9 (1.0.18-1.0.21), Dec 15 (1.0.36) and Dec 17 (1.01), run with the speller loaded like the app.
 // Usage: node tools/regress.js            (repo engine)
 //        node tools/regress.js <assetsDir> (engine inlined in an APK's box.html and kb.html)
 const vm = require("vm"), fs = require("fs"), path = require("path");
@@ -70,6 +70,17 @@ const CASES = [
   ["The spots ate taken already.", "The spots are taken already."],
   ["Can you pick it ip after work?", "Can you pick it up after work?"],
   ["We need mote time.", "We need more time."],
+  // Dec 17 (1.01): typing slips that the mic never makes
+  ["Nic3 to meet y9u Sean, let me know what you were thinking. I know we were going to try to hit up a movie tomorrow or this", "Nice to meet you, Sean. Let me know what you were thinking. I know we were going to try to hit up a movie tomorrow or this."],
+  ["Th3 panel is 0ffline but the d00r is fine.", "The panel is offline, but the door is fine."],
+  ["Hpw are you doing", "How are you doing?"],
+  ["Thw movie starts at 3pm.", "The movie starts at 3pm."],
+  ["Did yoi get the codes?", "Did you get the codes?"],
+  ["Nice to meet you Sean.", "Nice to meet you, Sean."],
+  ["Good to see you Mike, it was a great time.", "Good to see you, Mike. It was a great time."],
+  ["Nice to meet you guys, let me know.", null],
+  ["Grab the mp3 and the ps5 at 3pm on the 2nd.", null],
+  ["Code abc123 opens the 4x4 gate after covid19 rules.", null],
 ];
 function engineFrom(file) {
   const h = fs.readFileSync(file, "utf8"), i = h.indexOf("/* We Write Right grammar engine");
