@@ -1,4 +1,4 @@
-/* We Write Right grammar engine v2.8.0
+/* We Write Right grammar engine v2.8.1
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -151,8 +151,39 @@
   // ---------- rules ----------
   // Each rule: re (global), to (string or fn(match, groups...) -> string|null), cat, title, why, tone (min)
   var R = [];
-  function rule(tone, cat, re, to, title, why) { R.push({ tone: tone, cat: cat, re: re, to: to, title: title, why: why }); }
-  function ruleFirst(tone, cat, re, to, title, why) { R.unshift({ tone: tone, cat: cat, re: re, to: to, title: title, why: why }); } // wins over the plain contraction fix
+  /* Speed (2.8.1): a rule that opens with a long look back over the sentence, like (?<=when ... )\s+(?=I),
+     used to run that look back at every space in the text, so a long run-on message got slow to check.
+     quick() adds a look ahead for the rest of the rule in front of it: the cheap test runs first and the
+     look back only runs where the rest already fits. Same matches, same groups, far less work. */
+  function quick(re) {
+    var src = re.source;
+    if (src.indexOf('(?<=') !== 0) return re;
+    var i = 4, depth = 1, inCls = false;
+    for (; i < src.length && depth; i++) {
+      var c = src[i];
+      if (c === '\\') { i++; continue; }
+      if (inCls) { if (c === ']') inCls = false; continue; }
+      if (c === '[') inCls = true; else if (c === '(') depth++; else if (c === ')') depth--;
+    }
+    if (depth) return re;
+    var look = src.slice(0, i), rest = src.slice(i);
+    if (!rest || !/[*+{]/.test(look) || /\\[1-9]|\\k</.test(rest)) return re;
+    var copy = '', cls = false;   // the rest again, with its groups made non-capturing so group numbers stay the same
+    for (var j = 0; j < rest.length; j++) {
+      var d = rest[j];
+      if (d === '\\') { copy += d + (rest[j + 1] || ''); j++; continue; }
+      if (cls) { if (d === ']') cls = false; copy += d; continue; }
+      if (d === '[') { cls = true; copy += d; continue; }
+      if (d === '(' && rest[j + 1] !== '?') { copy += '(?:'; continue; }
+      if (d === '(' && rest[j + 1] === '?' && rest[j + 2] === '<' && rest[j + 3] !== '=' && rest[j + 3] !== '!') {
+        var e = rest.indexOf('>', j); if (e < 0) return re; copy += '(?:'; j = e; continue;
+      }
+      copy += d;
+    }
+    try { return new RegExp('(?=' + copy + ')' + look + rest, re.flags); } catch (err) { return re; }
+  }
+  function rule(tone, cat, re, to, title, why) { R.push({ tone: tone, cat: cat, re: quick(re), to: to, title: title, why: why }); }
+  function ruleFirst(tone, cat, re, to, title, why) { R.unshift({ tone: tone, cat: cat, re: quick(re), to: to, title: title, why: why }); } // wins over the plain contraction fix
   function wordRe(word, flags) { return new RegExp('(?<![\\w\'’])' + word + '(?![\\w\'’])', flags || 'gi'); }
 
   // Phrases first (highest priority)
@@ -844,6 +875,6 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.8.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.8.1', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);
