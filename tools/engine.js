@@ -1,4 +1,4 @@
-/* We Write Right grammar engine v2.8.1
+/* We Write Right grammar engine v2.9.0
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
    tone: 0 = Casual (fix real mistakes, keep your slang)
          1 = Clean  (also spell out text-speak, end with punctuation)
@@ -449,6 +449,56 @@
     return phrase + (/^(?:how|what)/i.test(phrase) ? '?' : '.') + ' ';
   }, 'New sentence', 'This starts a new sentence, so it needs a period or question mark first.');
 
+  // ---------- 2.9: commas in lists ----------
+  // "I need eggs milk bread and butter" -> "I need eggs, milk, bread and butter" (no comma before "and", matching how lists are fixed elsewhere)
+  var LIST_STOP = {};
+  ('a an the my your our his her their its this that these those some any all both each every few many much more most less least other another such same own enough lot lots ' +
+   'i me you he him she it we us they them who what which whose someone somebody something anyone anything everyone everything nothing nobody none ' +
+   'and or but nor so yet for of to in on at by with from into onto over under about after before around through between without within off out up down away back home ' +
+   'is are was were be been being am do does did done have has had having can could will would should shall may might must ' +
+   'go goes went going come came get gets got make made take took see saw know knew think thought say said tell told give gave want need like ' +
+   'now then here there today tomorrow tonight yesterday later soon again too also very really just only still even ever never always often sometimes maybe already together early late ' +
+   'one two three four five six seven eight nine ten twenty hundred thousand first second third last next ' +
+   'new old big small little large good bad great nice fine best better worse sure ready able real whole main top bottom extra spare front rear left right high low long short full empty open closed hot cold free fresh plain ' +
+   'door window motion glass smoke heat fire cable zip cell panel power key wall light battery phone camera security smart wire wifi network garage alarm water ceiling floor roof gate lock entry flood carbon outdoor indoor video audio data patch junction mount mounting wood metal plastic paper kitchen bath bathroom bed bedroom living dining office car truck ice peanut chicken beef pork turkey ham apple orange lemon chocolate vanilla cream hot dog ' +
+   'time day week month year night morning afternoon evening hour minute fun help work school stuff things thing way lunch dinner breakfast').split(' ').forEach(function (w) { if (w) LIST_STOP[w] = 1; });
+  function listItemOk(w) {
+    w = w.toLowerCase();
+    return w.length >= 3 && !LIST_STOP[w] && !/(?:ly|ing|ed|'s|’s)$/.test(w);
+  }
+  function listCommas(items, seps) { // items: array of strings, seps: separators that came after each item (all but the last before "and")
+    return items.map(function (it, i) { return i < seps.length ? it + ',' + seps[i].replace(/^,/, '') : it; });
+  }
+  var LIST_LEAD = '(?:need|needs|needed|grab|grabbed|bring|brought|buy|bought|get|got|pick[ \\t]+up|picked[ \\t]+up|order|ordered|want|wanted|like|likes|love|loves|including|include|includes|such[ \\t]+as|plus|have|has|had|sell|sells|sold|carry|carries|stock|stocks)';
+  rule(1, 'comma', new RegExp('(?<=\\b' + LIST_LEAD + '[ \\t]+(?:some[ \\t]+|more[ \\t]+|extra[ \\t]+)?)(?!(?:some|more|extra)[ \\t])((?:[A-Za-z]+(?:,?[ \\t]+)){2,7})(and|or)[ \\t]+(?:(?:a|an|the|some)[ \\t]+)?([A-Za-z]{3,})(?![\\w\'’-])', 'gi'), function (m, run, conj, last) {
+    var parts = run.match(/[A-Za-z]+,?[ \t]+/g), items = [], seps = [];
+    for (var i = 0; i < parts.length; i++) { var mm = parts[i].match(/^([A-Za-z]+)(,?[ \t]+)$/); items.push(mm[1]); seps.push(mm[2]); }
+    if (items.length < 2) return null;
+    if (/,/.test(seps[seps.length - 1])) return null; // already has a comma before "and": their style, leave the rest to them
+    var all = items.concat([last]);
+    for (var j = 0; j < all.length; j++) if (!listItemOk(all[j]) || all[j] !== all[j].toLowerCase()) return null;
+    var out = items.map(function (it, k) { return k < items.length - 1 ? it + ', ' : it + ' '; }).join('') + conj + m.slice(run.length + conj.length);
+    return out === m ? null : out;
+  }, 'Commas in a list', 'Items in a list get a comma between them. The last one is joined with "and" or "or".');
+  // "grab the ladder the drill and the tape" -> "grab the ladder, the drill and the tape"
+  var LIST_DET = '(?:the|a|an|my|your|our|his|her|their|some)';
+  rule(1, 'comma', new RegExp('(?<![\\w\'’])((?:' + LIST_DET + '[ \\t]+[a-z]{3,},?[ \\t]+){2,6})(and|or)[ \\t]+(?:' + LIST_DET + '[ \\t]+)?([a-z]{3,})(?![\\w\'’-])', 'gi'), function () {
+    var a = arguments, m = a[0], run = a[1], conj = a[2], last = a[3], idx = a[a.length - 2], str = a[a.length - 1];
+    var parts = run.match(new RegExp(LIST_DET + '[ \\t]+[a-z]{3,},?[ \\t]+', 'gi'));
+    if (!parts || parts.length < 2) return null;
+    if (/,[ \t]+$/.test(parts[parts.length - 1])) return null;
+    var nouns = parts.map(function (p) { return p.match(/[ \t]+([a-z]+),?[ \t]+$/i)[1]; }).concat([last]);
+    var FUNC = /^(?:and|or|but|the|a|an|my|your|our|his|her|their|some|this|that|one|other|same|way|time|day|end|rest|first|last|next|best|most|only|whole)$/i;
+    for (var j = 0; j < nouns.length; j++) if (FUNC.test(nouns[j]) || /(?:ly|ing)$/i.test(nouns[j]) || nouns[j] !== nouns[j].toLowerCase()) return null;
+    // "give the dog the bone and the ball": with only two before "and", a giving verb can mean "to", so leave it
+    var before = (str.slice(0, idx).match(/([A-Za-z'’]+)[ \t]+$/) || ['', ''])[1].toLowerCase();
+    var PERSON = /^(?:kids?|guys?|customers?|clients?|techs?|tech|wife|husband|boss|team|man|woman|men|women|boys?|girls?|dogs?|cats?|baby|family|neighbors?|friends?|owners?|members?|homeowners?|mom|dad|son|daughter|crew|guy|lady|folks|people|class|teacher|students?|workers?)$/;
+    if (parts.length === 2 && (/^(?:give|gave|giving|tell|told|show|showed|send|sent|hand|handed|teach|taught|offer|offered|owe|owed|pay|paid|lend|lent|ask|asked|pass|passed|feed|fed|call|called|named|name|cost|costs|promise|promised|throw|threw|toss|tossed|wish|wished)$/.test(before) ||
+      (/^(?:bring|brought|buy|bought|get|got|make|made|cook|cooked|leave|left|read|sell|sold|write|wrote|find|found|save|saved|keep|kept)$/.test(before) && PERSON.test(nouns[0])))) return null;
+    var out = parts.map(function (p, k) { var t = p.replace(/,?[ \t]+$/, ''); return k < parts.length - 1 ? t + ', ' : t + ' '; }).join('') + m.slice(run.length);
+    return out === m ? null : out;
+  }, 'Commas in a list', 'Items in a list get a comma between them. The last one is joined with "and" or "or".');
+
   // ---------- 2.7: typos that make real words ----------
   // "they ate taken" -> "they are taken": only when the next word can't follow "ate"
   rule(1, 'spelling', /(?<=\b(?:we|they|you|these|those|[a-z]{2,}s)[ \t]+)ate(?=[ \t]+(?:being|going|coming|getting|doing|working|running|looking|trying|taking|taken|done|gone|given|seen|known|ready|closed|available|booked|supposed|able|sure)\b)/gi,
@@ -875,6 +925,6 @@
     return out + text.slice(at);
   }
 
-  var api = { check: check, apply: apply, version: '2.8.1', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
+  var api = { check: check, apply: apply, version: '2.9.0', ruleCount: function () { return R.length + Object.keys(SPELLING).length + Object.keys(CONTRACTIONS).length; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.WWR = api;
 })(this);

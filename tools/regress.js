@@ -81,6 +81,19 @@ const CASES = [
   ["Nice to meet you guys, let me know.", null],
   ["Grab the mp3 and the ps5 at 3pm on the 2nd.", null],
   ["Code abc123 opens the 4x4 gate after covid19 rules.", null],
+  // Dec 22 (1.10): commas in lists
+  ["I need eggs milk bread and butter", "I need eggs, milk, bread and butter."],
+  ["Can you grab the ladder the drill and the tape", "Can you grab the ladder, the drill and the tape?"],
+  ["Bring some chips salsa and soda", "Bring some chips, salsa and soda."],
+  ["We sold cameras doorbells and locks today.", "We sold cameras, doorbells and locks today."],
+  ["I had a burger a shake and fries.", "I had a burger, a shake and fries."],
+  ["We need cables, keypads and sensors for the job.", null],
+  ["I need door contacts and motion sensors.", null],
+  ["I need new tires and brakes.", null],
+  ["I need help moving and packing.", null],
+  ["Give the dog the bone and the ball.", null],
+  ["I have work tomorrow and school.", null],
+  ["We have three trucks and two vans.", null],
 ];
 function engineFrom(file) {
   const h = fs.readFileSync(file, "utf8"), i = h.indexOf("/* We Write Right grammar engine");
