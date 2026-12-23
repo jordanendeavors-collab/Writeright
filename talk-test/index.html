@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Talk engine test</title></head>
+<body style="font:16px system-ui;padding:16px">
+<h1>Talk engine test (temporary)</h1>
+<button id="go">Run test</button>
+<pre id="log" style="white-space:pre-wrap"></pre>
+<script src="/recorder-kit/words/bh-words.js"></script>
+<script>
+var L = document.getElementById('log'); function log(s) { L.textContent += s + '\n'; }
+function state() {
+  return caches.keys().then(function (k) { log('stores: ' + k.join(', ')); return caches.open('bh-words-m2'); })
+    .then(function (c) { return c.keys(); }).then(function (k) { log('engine files kept: ' + k.length); })
+    .then(function () { log('page controlled by service worker: ' + !!(navigator.serviceWorker && navigator.serviceWorker.controller)); });
+}
+document.getElementById('go').onclick = function () {
+  var t0 = Date.now(), maxPct = -1, firstPct = null;
+  log('supported: ' + BHWords.supported());
+  fetch('/talk-test/speech.wav').then(function (r) { return r.blob(); }).then(function (b) {
+    return BHWords.run(b, { onProgress: function (p) { if (p.stage === 'download' && p.total) { var pc = Math.round(p.loaded / p.total * 100); if (firstPct === null) firstPct = pc; maxPct = pc; } } });
+  }).then(function (lines) {
+    log('first progress %: ' + firstPct + ', last: ' + maxPct + ', seconds: ' + ((Date.now() - t0) / 1000).toFixed(1));
+    log('WORDS: ' + lines.map(function (l) { return l.text; }).join(' '));
+    return state();
+  }, function (e) { log('ERROR: ' + e.message); return state(); });
+};
+state();
+</script></body></html>
