@@ -1,5 +1,5 @@
 /* We Write Right service worker: works offline after the first visit. */
-var CACHE = 'wwr-v2.3.0';
+var CACHE = 'wwr-v2.3.1';
 var ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-192.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/spell/spellwords.js', '/spell/spell.js',
   // Talk, made on this phone. The speech engine itself (/recorder-kit/words/m2/, ~43 MB) is kept by the engine in its own store, bh-words-m2.
   '/recorder-kit/bh-recorder.js', '/recorder-kit/wwr-talk.js', '/recorder-kit/words/bh-words.js', '/recorder-kit/words/words-worker.js'];
