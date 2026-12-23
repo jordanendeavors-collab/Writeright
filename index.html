@@ -90,7 +90,7 @@
   .fix.empty::after { content: "\2022"; color: var(--accent); }
   .undone { border-bottom: 2px dashed var(--muted); cursor: pointer; }
   .hint { color: var(--muted); font-size: 12.5px; margin: 8px 2px 0; }
-  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
   .btn { border: 1px solid var(--line); background: var(--card); border-radius: 13px; padding: 12px 8px; font-size: 15px; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .btn.primary { grid-column: 1 / -1; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 17px; padding: 14px; }
@@ -141,6 +141,9 @@
   .hist div { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .hist small { color: var(--muted); font-size: 12px; }
   .danger { color: var(--bad); }
+  .note-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+  .note-row .hist { margin-bottom: 0; flex: 1; min-width: 0; }
+  .note-row .mini { flex: none; }
 
   .toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(140%); background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 14px; font-size: 15px; font-weight: 600; z-index: 30; transition: transform .25s ease; max-width: calc(100% - 32px); text-align: center; }
   .toast.show { transform: translateX(-50%) translateY(0); }
@@ -154,6 +157,7 @@
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0A7D57"/><path d="M14 17h36a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V23a6 6 0 0 1 6-6z" fill="#fff"/><path d="M22 31l7 7 14-14" fill="none" stroke="#0A7D57" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>We Write <b>Right</b></span>
     </div>
+    <button class="icon-btn" id="btnNotes" aria-label="Notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></button>
     <button class="icon-btn" id="btnHistory" aria-label="Recent messages"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
     <button class="icon-btn" id="btnTheme" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" id="themeIcon"></svg></button>
     <button class="icon-btn" id="btnSettings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -191,6 +195,7 @@
       <button class="btn" id="btnShare"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14"/></svg>Share</button>
       <button class="btn" id="btnSms"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Text</button>
       <button class="btn" id="btnEmail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</button>
+      <button class="btn" id="btnNote"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Note</button>
     </div>
   </section>
 
@@ -227,7 +232,9 @@
     </details>
     <details>
       <summary>Is it really private?</summary>
-      <p>Yes. The grammar check runs on your phone. Your words are never sent to a server, and the app works with no signal once it's loaded. Talk-to-type uses your phone's own voice typing, which may use the internet.</p>
+      <p>Yes. The grammar check runs on your phone. Your words are never sent to a server, and the app works with no signal once it's loaded.</p>
+      <p><strong>Talk</strong> turns your voice into words on this phone too. The first time, it downloads a speech engine from this site (about 43 MB, one time). After that it works with no signal. The sound is never saved or sent anywhere.</p>
+      <p><strong>Notes</strong> you save stay in this browser on this phone until you delete them.</p>
     </details>
   </section>
 
@@ -269,8 +276,19 @@
   <div id="histList"></div>
 </div>
 
+<div class="sheet" id="sheetNotes" hidden role="dialog" aria-label="Notes">
+  <div class="grab"></div>
+  <h3>Notes <button class="mini" data-close>Done</button></h3>
+  <p class="hint" style="margin-top:-6px">Kept in this browser on this phone only. Nothing is uploaded. Tap a note to open it in the box.</p>
+  <div class="row"><button class="mini" id="noteSaveBox">Save what's in the box</button></div>
+  <div id="noteList"></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
+<script src="/recorder-kit/bh-recorder.js"></script>
+<script src="/recorder-kit/words/bh-words.js"></script>
+<script src="/recorder-kit/wwr-talk.js"></script>
 <script>
 /* We Write Right grammar engine v2.9.0
    On-device, rule based, no network. Runs in the browser and in Node (for tests).
@@ -1354,34 +1372,43 @@
     else { toast('Press and hold in the box, then tap Paste.'); inp.focus(); }
   };
 
-  // ---------- voice ----------
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
-  if (SR) {
-    $('btnMic').hidden = false;
-    $('btnMic').onclick = function () {
-      if (listening) { try { rec.stop(); } catch (e) {} return; }
-      try {
-        rec = new SR(); rec.lang = navigator.language || 'en-US'; rec.interimResults = false; rec.continuous = true;
-        var base = inp.value;
-        rec.onresult = function (ev) {
-          var said = ''; for (var i = 0; i < ev.results.length; i++) if (ev.results[i].isFinal) said += ev.results[i][0].transcript;
-          inp.value = (base ? base.replace(/\s*$/, ' ') : '') + said.trim(); run();
-        };
-        rec.onend = function () { listening = false; $('btnMic').classList.remove('on'); $('btnMic').querySelector('span').textContent = 'Talk'; };
-        rec.onerror = function (ev) { if (ev.error === 'not-allowed') toast('Allow the microphone to talk.'); else if (ev.error === 'network') toast('Talk needs a signal. Typing works offline.'); };
-        rec.start(); listening = true; $('btnMic').classList.add('on'); $('btnMic').querySelector('span').textContent = 'Stop';
-      } catch (e) { toast('Voice typing is not available here.'); }
-    };
+  // ---------- voice: made on this phone (recorder-kit/wwr-talk.js), nothing sent ----------
+  if (window.WWRTalk) WWRTalk({ button: $('btnMic'), input: inp, onText: run, toast: toast });
+
+  // ---------- notes: kept in this browser on this phone only ----------
+  var NOTES = 'wwr.notes';
+  function loadNotes() { try { var n = JSON.parse(localStorage.getItem(NOTES) || '[]'); return Array.isArray(n) ? n : []; } catch (e) { return []; } }
+  function saveNotes(n) { try { localStorage.setItem(NOTES, JSON.stringify(n)); return true; } catch (e) { toast('This phone is out of room for notes.'); return false; } }
+  function addNote(t) {
+    t = String(t || '').trim(); if (!t) { toast('Type or talk something first.'); return; }
+    var n = loadNotes();
+    if (n.length && n[0].t === t) { toast('Already saved.'); return; }
+    n.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: t, at: Date.now() });
+    if (saveNotes(n)) toast('Saved to Notes on this phone.');
   }
+  function paintNotes() {
+    var n = loadNotes();
+    $('noteList').innerHTML = n.length ? n.map(function (x) { return '<div class="note-row"><button class="hist" data-n="' + esc(x.id) + '"><div>' + esc(x.t) + '</div><small>' + new Date(x.at).toLocaleString() + '</small></button><button class="mini danger" data-del="' + esc(x.id) + '" aria-label="Delete note">Delete</button></div>'; }).join('') : '<p class="hint">No notes yet. Tap <strong>Note</strong> under your message to keep it here.</p>';
+  }
+  $('btnNote').onclick = function () { addNote(fixedText() || inp.value); };
+  $('noteSaveBox').onclick = function () { addNote(inp.value); paintNotes(); };
+  $('noteList').onclick = function (e) {
+    var d = e.target.closest('[data-del]');
+    if (d) { if (!confirm('Delete this note from this phone?')) return; saveNotes(loadNotes().filter(function (x) { return x.id !== d.dataset.del; })); paintNotes(); return; }
+    var b = e.target.closest('[data-n]'); if (!b) return;
+    var x = loadNotes().filter(function (y) { return y.id === b.dataset.n; })[0]; if (!x) return;
+    inp.value = x.t; S.skip = {}; closeAll(); run();
+  };
 
   // ---------- sheets ----------
   function open(id) { $('scrim').hidden = false; $(id).hidden = false; }
-  function closeAll() { $('scrim').hidden = true; $('sheetSettings').hidden = true; $('sheetHistory').hidden = true; }
+  function closeAll() { $('scrim').hidden = true; $('sheetSettings').hidden = true; $('sheetHistory').hidden = true; $('sheetNotes').hidden = true; }
   $('scrim').onclick = closeAll;
   [].forEach.call(document.querySelectorAll('[data-close]'), function (b) { b.onclick = closeAll; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
   $('btnSettings').onclick = function () { paintIgnore(); paintCustom(); $('selTone').value = String(S.tone); open('sheetSettings'); };
   $('btnHistory').onclick = function () { paintHistory(); open('sheetHistory'); };
+  $('btnNotes').onclick = function () { paintNotes(); open('sheetNotes'); };
 
   function paintIgnore() {
     var words = Object.keys(S.ignore).sort();
@@ -1399,7 +1426,7 @@
   }
   $('histList').onclick = function (e) { var b = e.target.closest('[data-h]'); if (!b) return; inp.value = S.history[+b.dataset.h].t; closeAll(); run(); };
   $('clearHist').onclick = function () { S.history = []; save(); toast('Recent messages cleared.'); };
-  $('eraseAll').onclick = function () { if (!confirm('Erase your words, fixes, history and settings on this phone?')) return; try { localStorage.removeItem(KEY); } catch (e) {} S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {} }; curTone = 0; applyTheme(); paintTone(); paintIgnore(); paintCustom(); run(); toast('Erased.'); };
+  $('eraseAll').onclick = function () { if (!confirm('Erase your words, fixes, history, notes, settings and the Talk speech engine on this phone?')) return; try { localStorage.removeItem(KEY); localStorage.removeItem(NOTES); localStorage.removeItem('wwr.talk.engine'); } catch (e) {} try { if (window.caches) caches.delete('bh-words-m2'); } catch (e) {} S = { theme: 'light', tone: 0, ignore: {}, custom: [], history: [], skip: {} }; curTone = 0; applyTheme(); paintTone(); paintIgnore(); paintCustom(); run(); toast('Erased.'); };
 
   // ---------- install + offline ----------
   var deferred = null;
